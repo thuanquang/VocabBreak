@@ -1,0 +1,7 @@
+{
+  "extName": { "message": "VocabBreak — learn English while you browse" },
+  "extDescription": { "message": "Short vocabulary breaks on distracting sites. Spaced repetition, CEFR A1–C2 decks, English and Vietnamese." },
+  "menuAddWord": { "message": "Add “$WORD$” to VocabBreak", "placeholders": { "word": { "content": "$1" } } },
+  "menuPractice": { "message": "Practice now" },
+  "menuBreakNow": { "message": "Take a break now" }
+}

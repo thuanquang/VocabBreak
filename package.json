@@ -1,20 +1,39 @@
 {
   "name": "vocabbreak",
-  "version": "1.0.1",
-  "main": "background.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Learn English vocabulary in the moments you'd otherwise lose to scrolling.",
+  "type": "module",
   "scripts": {
-    "build": "node scripts/build.js",
-    "build:prod": "node scripts/build.js --strip-logs",
-    "dev": "npm run build && echo \"Extension built in ./dist! Load it in Chrome at chrome://extensions/\"",
-    "copy:supabase": "node scripts/copy-supabase.js",
-    "spec:validate": "openspec validate --strict",
-    "test": "npm run spec:validate"
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip --mode store",
+    "compile": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "icons": "node scripts/make-icons.mjs",
+    "decks:check": "node scripts/check-decks.mjs",
+    "e2e": "wxt build --mode e2e && node scripts/e2e.mjs",
+    "postinstall": "wxt prepare"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
-    "@supabase/supabase-js": "^2.56.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "idb": "^8.0.4",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "ts-fsrs": "^6.0.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@wxt-dev/module-react": "^1.2.2",
+    "fake-indexeddb": "^6.2.9",
+    "playwright": "^1.66.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.0",
+    "wxt": "^0.21.5"
   }
 }

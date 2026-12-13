@@ -1,0 +1,994 @@
+/* The break card — shared by the on-page overlay and the Practice page. */
+
+.vb-quiz {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.vb-quiz .card {
+  position: relative;
+  width: min(580px, 100%);
+  background: var(--card);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  isolation: isolate;
+  animation: vb-rise var(--t-slow) var(--ease-spring) both;
+}
+
+/* paper grain */
+.vb-quiz .card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+  z-index: -1;
+  mix-blend-mode: multiply;
+}
+
+.vb[data-theme='dark'] .vb-quiz .card::before {
+  mix-blend-mode: screen;
+}
+
+/* the red thumb-index tab on the card's edge, like a dictionary */
+.vb-quiz .card::after {
+  content: attr(data-letter);
+  position: absolute;
+  top: 74px;
+  right: 0;
+  width: 26px;
+  padding: 10px 0 10px 2px;
+  background: var(--accent);
+  color: #fffdf8;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+  border-radius: 8px 0 0 8px;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+
+.vb-quiz .card[data-letter='']::after {
+  display: none;
+}
+
+@keyframes vb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Header ───────────────────────────────────────────── */
+.vb-quiz .head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 26px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.vb-quiz .mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.vb-quiz .eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.vb-quiz .head .spacer {
+  flex: 1;
+}
+
+.vb-quiz .dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.vb-quiz .dot {
+  width: 22px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--rule);
+  transition: background-color var(--t-med), width var(--t-med) var(--ease-out);
+}
+
+.vb-quiz .dot.is-done {
+  background: var(--ink);
+}
+
+.vb-quiz .dot.is-now {
+  background: var(--accent);
+  width: 30px;
+}
+
+.vb-quiz .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: 1px solid var(--rule-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* penalty ink line */
+.vb-quiz .penalty-line {
+  height: 3px;
+  background: var(--rule);
+  position: relative;
+  overflow: hidden;
+}
+
+.vb-quiz .penalty-line > span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  animation: vb-drain linear forwards;
+}
+
+@keyframes vb-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Body ─────────────────────────────────────────────── */
+.vb-quiz .body {
+  padding: 26px 26px 22px;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vb-quiz .prompt {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.vb-quiz .headword {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+}
+
+.vb-quiz .headword .word {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 56px);
+  line-height: 1;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 144;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.vb-quiz .headword .pos {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--accent-ink);
+}
+
+.vb-quiz .ipa {
+  font-size: 14px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.vb-quiz .speak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 99px;
+  border: 1px solid var(--rule-strong);
+  background: var(--card);
+  color: var(--ink-2);
+  transition: background-color var(--t-fast), transform var(--t-fast) var(--ease-out);
+  vertical-align: middle;
+}
+
+.vb-quiz .speak:hover {
+  background: var(--card-2);
+}
+
+.vb-quiz .speak:active {
+  transform: scale(0.94);
+}
+
+.vb-quiz .speak svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* big listen button */
+.vb-quiz .listen {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.vb-quiz .listen .disc {
+  width: 92px;
+  height: 92px;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--card);
+  box-shadow: 0 10px 30px -10px rgba(27, 24, 20, 0.5);
+  transition: transform var(--t-med) var(--ease-spring);
+}
+
+.vb-quiz .listen:hover .disc {
+  transform: scale(1.04);
+}
+
+.vb-quiz .listen .disc svg {
+  width: 34px;
+  height: 34px;
+}
+
+.vb-quiz .listen.playing .disc {
+  animation: vb-pulse 1.1s var(--ease-out) infinite;
+}
+
+@keyframes vb-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(214, 69, 42, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgba(214, 69, 42, 0);
+  }
+}
+
+/* definition as prompt (reverse/spell) */
+.vb-quiz .sense {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 2px 10px;
+  margin: 0;
+}
+
+.vb-quiz .sense .n {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.vb-quiz .sense .en {
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.3;
+  font-weight: 420;
+  color: var(--ink);
+}
+
+.vb-quiz .sense .vi {
+  grid-column: 2;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.vb-quiz .sense .en + .vi {
+  margin-top: 4px;
+}
+
+.vb-quiz .sense .vi.only {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.vb-quiz .sense.compact {
+  grid-template-columns: 1fr;
+}
+
+.vb-quiz .sense.compact .en {
+  font-size: 19px;
+}
+
+.vb-quiz .sense.compact .vi {
+  grid-column: 1;
+}
+
+.vb-quiz .sense.compact .vi.only {
+  font-size: 20px;
+}
+
+.vb-quiz .say-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.vb-quiz .spell-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.vb-quiz .spell-row .listen {
+  margin: 0;
+}
+
+.vb-quiz .pos-hint {
+  font-family: var(--font-display);
+  color: var(--accent-ink);
+}
+
+.vb-quiz .card:focus {
+  outline: none;
+}
+
+/* cloze sentence */
+.vb-quiz .sentence {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.vb-quiz .blank {
+  display: inline-block;
+  min-width: 4ch;
+  border-bottom: 2.5px solid var(--accent);
+  margin: 0 2px;
+  color: transparent;
+  line-height: 1.1;
+}
+
+.vb-quiz .blank.filled {
+  color: var(--accent-ink);
+  font-style: italic;
+}
+
+.vb-quiz .blank-input {
+  display: inline-block;
+  vertical-align: baseline;
+  font-family: var(--font-display);
+  font-size: inherit;
+  font-style: italic;
+  color: var(--accent-ink);
+  background: transparent;
+  border: none;
+  border-bottom: 2.5px solid var(--accent);
+  padding: 0 2px;
+  margin: 0 2px;
+  outline: none;
+  line-height: 1.1;
+  border-radius: 0;
+}
+
+.vb-quiz .blank-input::placeholder {
+  color: var(--faint);
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.vb-quiz .blank-input:focus {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.vb-quiz .gloss-hint {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.vb-quiz .gloss-hint b {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* typing field (spell) */
+.vb-quiz .type-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.vb-quiz .type-field {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--card-2);
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.01em;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+.vb-quiz .type-field:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.vb-quiz .type-field::placeholder {
+  color: var(--faint);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.vb-quiz .hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── Choices ─────────────────────────────────────────── */
+.vb-quiz .choices {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vb-quiz .choices.words {
+  grid-template-columns: 1fr 1fr;
+}
+
+.vb-quiz .choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 11px 16px 11px 12px;
+  text-align: left;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--rule);
+  background: var(--card);
+  color: var(--ink);
+  transition:
+    border-color var(--t-fast),
+    background-color var(--t-fast),
+    transform var(--t-fast) var(--ease-out),
+    opacity var(--t-med);
+  animation: vb-in var(--t-med) var(--ease-out) both;
+}
+
+.vb-quiz .choice:nth-child(2) {
+  animation-delay: 40ms;
+}
+.vb-quiz .choice:nth-child(3) {
+  animation-delay: 80ms;
+}
+.vb-quiz .choice:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+@keyframes vb-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.vb-quiz .choice:hover:not(:disabled) {
+  border-color: var(--ink-2);
+  background: var(--card-2);
+}
+
+.vb-quiz .choice:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.vb-quiz .choice:disabled {
+  cursor: default;
+}
+
+.vb-quiz .choice .kbd {
+  flex: none;
+}
+
+.vb-quiz .choice .txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vb-quiz .choice .w {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.vb-quiz .choice .g-vi {
+  font-weight: 600;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+
+.vb-quiz .choice .g-en {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.vb-quiz .choice .g-en.solo {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.vb-quiz .choice.right {
+  border-color: var(--right);
+  background: var(--right-soft);
+}
+
+.vb-quiz .choice.right .kbd {
+  border-color: var(--right);
+  color: var(--right);
+}
+
+.vb-quiz .choice.picked-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+
+.vb-quiz .choice.picked-wrong .txt {
+  position: relative;
+}
+
+.vb-quiz .choice.picked-wrong .w::after,
+.vb-quiz .choice.picked-wrong .g-vi::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--wrong);
+  transform-origin: left;
+  animation: vb-strike var(--t-med) var(--ease-out) both;
+}
+
+.vb-quiz .choice.picked-wrong .w,
+.vb-quiz .choice.picked-wrong .g-vi {
+  position: relative;
+  width: fit-content;
+}
+
+@keyframes vb-strike {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.vb-quiz .choice.dim {
+  opacity: 0.42;
+}
+
+.vb-quiz .choice .tick {
+  margin-left: auto;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--right);
+}
+
+/* ── Verdict + entry ─────────────────────────────────── */
+.vb-quiz .verdict {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  animation: vb-in var(--t-med) var(--ease-out) both;
+}
+
+.vb-quiz .verdict .label {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.vb-quiz .verdict.ok .label {
+  color: var(--right);
+}
+
+.vb-quiz .verdict.no .label {
+  color: var(--wrong);
+}
+
+.vb-quiz .verdict.almost .label {
+  color: var(--marigold);
+}
+
+.vb[data-theme='light'] .vb-quiz .verdict.almost .label,
+.vb:not([data-theme]) .vb-quiz .verdict.almost .label {
+  color: #a86d07;
+}
+
+.vb-quiz .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vb-quiz .pill.xp {
+  background: var(--marigold);
+  color: #2a1f05;
+  animation: vb-pop var(--t-slow) var(--ease-spring) both 80ms;
+}
+
+.vb-quiz .pill.combo {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+@keyframes vb-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.vb-quiz .expected {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.vb-quiz .expected b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.vb-quiz .entry {
+  position: relative;
+  padding: 18px 20px 18px 22px;
+  border-radius: var(--r-lg);
+  background: var(--card-2);
+  border: 1px solid var(--rule);
+  display: grid;
+  gap: 10px;
+  animation: vb-in var(--t-slow) var(--ease-out) both 60ms;
+}
+
+.vb-quiz .entry .top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.vb-quiz .entry .hw {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  position: relative;
+  z-index: 0;
+}
+
+/* highlighter sweep on a correct answer */
+.vb-quiz .entry.ok .hw::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -6px;
+  bottom: 2px;
+  height: 0.46em;
+  background: var(--highlight);
+  border-radius: 3px 8px 4px 6px;
+  z-index: -1;
+  transform-origin: left;
+  transform: rotate(-1deg);
+  animation: vb-sweep 520ms var(--ease-out) both 160ms;
+}
+
+@keyframes vb-sweep {
+  from {
+    transform: rotate(-1deg) scaleX(0);
+  }
+}
+
+.vb-quiz .entry .pos {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--accent-ink);
+}
+
+.vb-quiz .entry .ipa {
+  font-size: 13.5px;
+}
+
+.vb-quiz .entry .lvl {
+  margin-left: auto;
+}
+
+.vb-quiz .entry .defs {
+  display: grid;
+  gap: 4px;
+}
+
+.vb-quiz .entry .def {
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.vb-quiz .entry .vi {
+  font-weight: 600;
+  color: var(--teal);
+  font-size: 15.5px;
+}
+
+.vb-quiz .entry .ex {
+  margin: 2px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-strong);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.vb-quiz .entry .ex mark {
+  background: linear-gradient(transparent 55%, var(--highlight) 55%);
+  color: inherit;
+  font-weight: 600;
+  padding: 0 1px;
+}
+
+.vb-quiz .entry .ex-vi {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.vb-quiz .penalty-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── Footer ───────────────────────────────────────────── */
+.vb-quiz .foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 14px 26px;
+  border-top: 1px solid var(--rule);
+  background: var(--card-2);
+  min-height: 66px;
+}
+
+.vb-quiz .foot .left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.vb-quiz .foot .strict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.vb-quiz .foot .btn-primary {
+  min-width: 150px;
+}
+
+.vb-quiz .countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Done ─────────────────────────────────────────────── */
+.vb-quiz .done {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 18px 0 6px;
+}
+
+.vb-quiz .done .seal {
+  width: 76px;
+  height: 76px;
+  color: var(--accent);
+  animation: vb-pop 620ms var(--ease-spring) both;
+}
+
+.vb-quiz .done h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.vb-quiz .done p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.vb-quiz .tallies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.vb-quiz .tally {
+  display: grid;
+  gap: 2px;
+  min-width: 110px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--card-2);
+  animation: vb-in var(--t-slow) var(--ease-out) both;
+}
+
+.vb-quiz .tally:nth-child(2) {
+  animation-delay: 70ms;
+}
+.vb-quiz .tally:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.vb-quiz .tally .v {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.vb-quiz .tally .k {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vb-quiz .unlocks {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+  margin-top: 4px;
+}
+
+.vb-quiz .unlock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  text-align: left;
+  animation: vb-in var(--t-slow) var(--ease-out) both 200ms;
+}
+
+.vb-quiz .unlock .medal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fffdf8;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.vb-quiz .unlock b {
+  display: block;
+  font-size: 14px;
+}
+
+.vb-quiz .unlock span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.vb-quiz .levelup {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.vb-quiz .error {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+@media (max-width: 520px) {
+  .vb-quiz .head,
+  .vb-quiz .body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .vb-quiz .choices.words {
+    grid-template-columns: 1fr;
+  }
+  .vb-quiz .foot {
+    padding-left: 18px;
+  }
+  .vb-quiz .card::after {
+    display: none;
+  }
+}

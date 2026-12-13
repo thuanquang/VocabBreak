@@ -1,0 +1,125 @@
+import { browser } from 'wxt/browser';
+import { initialEngine, type EngineState } from '@/core/breaks';
+import { freshStats, type Stats } from '@/core/gamification';
+import { sanitizeSettings, type Settings } from '@/core/settings';
+
+/** Small, frequently-read state lives in chrome.storage.local. */
+interface LocalShape {
+  settings: Settings;
+  engine: EngineState;
+  stats: Stats;
+  sync: SyncMeta;
+}
+
+export interface SyncMeta {
+  deviceId: string;
+  /** Stats from the user's other devices (summed into what we display). */
+  others: Stats[];
+  lastSyncAt: number;
+  /** synced_at cursors for pulling the user's rows. */
+  lastProgressPullAt: string | null;
+  lastWordsPullAt: string | null;
+  lastContentPullAt: string | null;
+  settingsUpdatedAt: number;
+  statsDirty: boolean;
+  settingsDirty: boolean;
+  lastError: string | null;
+}
+
+function newSyncMeta(): SyncMeta {
+  return {
+    deviceId: crypto.randomUUID(),
+    others: [],
+    lastSyncAt: 0,
+    lastProgressPullAt: null,
+    lastWordsPullAt: null,
+    lastContentPullAt: null,
+    settingsUpdatedAt: 0,
+    statsDirty: false,
+    settingsDirty: false,
+    lastError: null,
+  };
+}
+
+async function read<K extends keyof LocalShape>(key: K): Promise<LocalShape[K] | undefined> {
+  const res = await browser.storage.local.get(key);
+  return res[key] as LocalShape[K] | undefined;
+}
+
+async function write<K extends keyof LocalShape>(key: K, value: LocalShape[K]): Promise<void> {
+  await browser.storage.local.set({ [key]: value });
+}
+
+export async function getSettings(): Promise<Settings> {
+  return sanitizeSettings(await read('settings'));
+}
+
+export async function setSettings(s: Settings): Promise<void> {
+  await write('settings', s);
+}
+
+export async function getEngine(): Promise<EngineState> {
+  const e = await read('engine');
+  if (e && typeof e.nextDueAt === 'number') {
+    e.practice ??= null;
+    e.scheduled ??= null;
+    e.newCards ??= { day: '', count: 0 };
+    e.skips ??= { day: '', used: 0 };
+    return e;
+  }
+  return initialEngine(Date.now(), await getSettings());
+}
+
+export async function setEngine(e: EngineState): Promise<void> {
+  await write('engine', e);
+}
+
+export async function getStats(): Promise<Stats> {
+  const s = await read('stats');
+  if (!s) return freshStats();
+  // Fill in any fields added in later versions.
+  return { ...freshStats(), ...s, streak: { ...freshStats().streak, ...s.streak }, flags: { ...s.flags } };
+}
+
+export async function setStats(s: Stats): Promise<void> {
+  await write('stats', s);
+}
+
+export async function getSyncMeta(): Promise<SyncMeta> {
+  const m = await read('sync');
+  return m ? { ...newSyncMeta(), ...m } : newSyncMeta();
+}
+
+export async function setSyncMeta(m: SyncMeta): Promise<void> {
+  await write('sync', m);
+}
+
+/** Serialise read-modify-write sections so concurrent events can't lose updates. */
+let chain: Promise<unknown> = Promise.resolve();
+export function withLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = chain.then(fn, fn);
+  chain = run.catch(() => undefined);
+  return run;
+}
+
+/** Tabs that currently host an overlay (session-scoped). */
+export async function getOverlayTabs(): Promise<number[]> {
+  const res = await browser.storage.session.get('overlayTabs');
+  return (res.overlayTabs as number[] | undefined) ?? [];
+}
+
+export async function setOverlayTabs(ids: number[]): Promise<void> {
+  await browser.storage.session.set({ overlayTabs: [...new Set(ids)] });
+}
+
+/** A word captured from the context menu, waiting for the Words page to pick it up. */
+export async function setPendingWord(text: string | null): Promise<void> {
+  if (text) await browser.storage.session.set({ pendingWord: text });
+  else await browser.storage.session.remove('pendingWord');
+}
+
+export async function takePendingWord(): Promise<string | null> {
+  const res = await browser.storage.session.get('pendingWord');
+  await browser.storage.session.remove('pendingWord');
+  return (res.pendingWord as string | undefined) ?? null;
+}
