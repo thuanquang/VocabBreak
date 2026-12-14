@@ -28,7 +28,7 @@ import {
   takePendingWord,
   withLock,
 } from './store';
-import { accountState, markSettingsDirty, syncNow } from './sync';
+import { accountState, markResetPending, markSettingsDirty, syncNow } from './sync';
 import * as words from './words';
 import { freshStats } from '@/core/gamification';
 import { initialEngine } from '@/core/breaks';
@@ -164,8 +164,18 @@ async function importData(json: string): Promise<{ ok: boolean; error?: string }
     await setSettings({ ...data.settings, onboarded: current.onboarded || data.settings.onboarded });
     await setStats(data.stats);
   });
-  for (const p of data.progress) await putProgress(p);
-  for (const c of data.custom) await putCustom(c);
+  // A backup never rolls back newer work on this device (or newer work synced from another
+  // one, which the server would reject anyway, leaving this device out of step).
+  const [localProgress, localCustom] = await Promise.all([allProgress(), allCustom(true)]);
+  const customById = new Map(localCustom.map((c) => [c.id, c]));
+  for (const p of data.progress) {
+    const mine = localProgress.get(p.cardId);
+    if (!mine || mine.reviewedAt < p.reviewedAt) await putProgress(p);
+  }
+  for (const c of data.custom) {
+    const mine = customById.get(c.id);
+    if (!mine || mine.updatedAt < c.updatedAt) await putCustom(c);
+  }
   invalidateCards();
   await markSettingsDirty();
   emit('data-changed');
@@ -175,6 +185,7 @@ async function importData(json: string): Promise<{ ok: boolean; error?: string }
 
 async function resetData(): Promise<void> {
   await clearAll();
+  await markResetPending();
   await withLock(async () => {
     const settings = await getSettings();
     await setStats(freshStats());

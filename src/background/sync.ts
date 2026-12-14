@@ -8,7 +8,7 @@ import { allCustom, db, dirtyRows, markClean, putCustom, putProgress, putRemote 
 import { invalidateCards } from './decks';
 import { emit } from './events';
 import { getSettings, getStats, getSyncMeta, setSettings, setSyncMeta, withLock } from './store';
-import { authProviders, currentUser, select, supabaseConfigured, upsert } from './supabase';
+import { authProviders, currentUser, select, supabaseConfigured, upsert, remove } from './supabase';
 
 export const SYNC_ALARM = 'vb-sync';
 
@@ -46,6 +46,16 @@ export async function markSettingsDirty(): Promise<void> {
   meta.settingsUpdatedAt = Date.now();
   await setSyncMeta(meta);
   scheduleSync(3_000);
+}
+
+/** Called by a reset: clear this account's synced progress and words on the next sync. */
+export async function markResetPending(): Promise<void> {
+  const user = await currentUser().catch(() => null);
+  if (!user) return; // signed out: the reset is for this device only
+  const meta = await getSyncMeta();
+  meta.pendingResetFor = user.id;
+  await setSyncMeta(meta);
+  scheduleSync(1_000);
 }
 
 export async function markStatsDirty(): Promise<void> {
@@ -117,6 +127,16 @@ async function pullContent(): Promise<void> {
 
 async function syncUserData(userId: string): Promise<void> {
   const meta = await getSyncMeta();
+
+  // 0. A reset made while signed in clears the synced copy too, before anything is pulled
+  //    back down. Only for the account that was signed in when the reset happened.
+  if (meta.pendingResetFor === userId) {
+    await remove('vb_card_progress', [['user_id', 'eq', userId]]);
+    await remove('vb_custom_words', [['user_id', 'eq', userId]]);
+    meta.pendingResetFor = null;
+    meta.statsDirty = true;
+    await setSyncMeta(meta);
+  }
 
   // 1. Settings: newest wins.
   const [profile] = await select<{ settings: unknown; settings_updated_at: number }>('vb_profiles', 'settings,settings_updated_at', {

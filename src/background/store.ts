@@ -24,6 +24,8 @@ export interface SyncMeta {
   settingsUpdatedAt: number;
   statsDirty: boolean;
   settingsDirty: boolean;
+  /** A reset made while signed in, still to be applied to this account's synced copy. */
+  pendingResetFor: string | null;
   lastError: string | null;
 }
 
@@ -38,6 +40,7 @@ function newSyncMeta(): SyncMeta {
     settingsUpdatedAt: 0,
     statsDirty: false,
     settingsDirty: false,
+    pendingResetFor: null,
     lastError: null,
   };
 }

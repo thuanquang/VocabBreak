@@ -194,6 +194,17 @@ export async function upsert(table: string, rows: object | object[], onConflict:
   });
 }
 
+/** Delete rows (row-level security limits it to the signed-in user's own). */
+export async function remove(table: string, filters: Filter[]): Promise<void> {
+  const q = new URLSearchParams();
+  for (const [col, op, value] of filters) q.append(col, `${op}.${value}`);
+  await request(`/rest/v1/${table}?${q}`, {
+    method: 'DELETE',
+    headers: { Prefer: 'return=minimal' },
+    token: await token(),
+  });
+}
+
 export async function rpcCall(fn: string, args: object = {}): Promise<void> {
   await request(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args), token: await token() });
 }

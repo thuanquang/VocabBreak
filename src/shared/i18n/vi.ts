@@ -266,7 +266,7 @@ export const vi: Record<MessageKey, string> = {
   'settings.importDone': 'Đã nhập bản sao lưu.',
   'settings.importFailed': 'Tệp này không phải bản sao lưu VocabBreak.',
   'settings.reset': 'Xóa tiến độ',
-  'settings.resetBody': 'Xóa tiến độ học, thống kê và từ của bạn trên thiết bị này. Cài đặt vẫn được giữ.',
+  'settings.resetBody': 'Xóa tiến độ học, thống kê và từ của bạn. Nếu bạn đã đăng nhập, bản đồng bộ cũng bị xóa. Cài đặt vẫn được giữ.',
   'settings.resetConfirm': 'Gõ RESET để xác nhận',
   'settings.resetDone': 'Đã xóa tiến độ.',
 

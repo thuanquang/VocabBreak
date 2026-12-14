@@ -277,7 +277,7 @@ export const en = {
   'settings.importDone': 'Backup imported.',
   'settings.importFailed': 'That file isn’t a VocabBreak backup.',
   'settings.reset': 'Reset progress',
-  'settings.resetBody': 'Clears learning progress, stats and your words on this device. Settings stay.',
+  'settings.resetBody': 'Clears learning progress, stats and your words. If you’re signed in, your synced copy is cleared too. Settings stay.',
   'settings.resetConfirm': 'Type RESET to confirm',
   'settings.resetDone': 'Progress reset.',
 
