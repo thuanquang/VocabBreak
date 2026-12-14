@@ -110,13 +110,14 @@ src/
     types.ts settings.ts sites.ts answer.ts srs.ts questions.ts
     gamification.ts breaks.ts time.ts
   background/    service worker modules
-    index.ts (entry) engine.ts db.ts store.ts decks.ts tabs.ts
-    rpc.ts supabase.ts auth.ts sync.ts menus.ts
+    index.ts (entry) engine.ts db.ts store.ts decks.ts sentinel.ts
+    rpc.ts supabase.ts auth.ts sync.ts events.ts
   shared/        used by pages + overlay
     messages.ts (typed RPC) i18n/ ui/ styles/
   entrypoints/
     background.ts              → background/index.ts
-    overlay.content/           injected on demand (registration: runtime)
+    overlay.ts                 the break card, injected on demand
+    sentinel.ts                ~1 KB "is a break due?" script, on chosen sites only
     popup/                     compact dashboard
     app/                       full page: onboarding, today, practice, words, stats,
                                settings, account
@@ -124,8 +125,22 @@ public/decks/*.json            bundled starter decks
 supabase/migrations/*.sql      schema + RLS
 ```
 
-- **No persistent content script.** The overlay bundle is injected with
-  `scripting.executeScript` only when a break is due, so normal browsing costs nothing.
+- **The worker sleeps.** It runs all day, so it is built to stay idle:
+  - No tab, navigation or focus listeners, and no once-a-minute alarm. One alarm is set
+    for the next moment that matters (break due, pause over); a sync alarm exists only
+    while signed in.
+  - A ~1 KB script, registered at runtime with `scripting.registerContentScripts` for the
+    learner's sites only, reads `vbDueAt` from storage, sets one timer, and messages the
+    worker only when a break is due on a page that is on screen. A break therefore shows
+    on any visible tab of a chosen site, not just in the last-focused window.
+  - The break card itself (~100 KB) is injected with `scripting.executeScript` only when
+    a break starts.
+- **Small bundles.** Preact (`preact/compat`) stands in for React. Supabase is reached
+  with a ~5 KB hand-written client over its REST endpoints instead of `supabase-js`
+  (which brought realtime, storage and functions clients we never use: ~220 KB in the
+  worker). The card's fonts are web-accessible files with `use_dynamic_url` and
+  per-script `unicode-range`, so a page fetches only the 2–6 subsets it draws, and the
+  font bytes never sit in the page's JavaScript heap.
 - **Storage**: small state (settings, engine, stats) in `chrome.storage.local`;
   card progress, review log and custom words in IndexedDB (`idb`).
 - **Messaging**: one typed RPC (`rpc(method, params)`). The background checks the

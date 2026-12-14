@@ -41,8 +41,8 @@ npm run dev                 # opens Chrome with the extension loaded and hot rel
 | `npm run decks:check` | validate the word decks (`-- --fix` drops cross-level duplicates) |
 | `npm run icons` | re-render the icons from the vector mark |
 
-Stack: [WXT](https://wxt.dev) (Manifest V3), TypeScript, React 19, plain CSS, `ts-fsrs`,
-`idb`, `@supabase/supabase-js`. Architecture, data model and design decisions are in
+Stack: [WXT](https://wxt.dev) (Manifest V3), TypeScript, Preact (via `preact/compat`, written as
+React), plain CSS, `ts-fsrs`, `idb`, and a small fetch-based Supabase client. Architecture, data model and design decisions are in
 [docs/DESIGN.md](docs/DESIGN.md).
 
 ```

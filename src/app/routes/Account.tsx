@@ -4,6 +4,7 @@ import { formatAgo, useT, type MessageKey } from '@/shared/i18n';
 import { rpc } from '@/shared/messages';
 import { Dialog, toast } from '@/shared/ui/controls';
 import { Sync } from '@/shared/ui/icons';
+import { focusOnMount } from '@/shared/ui/hooks';
 
 const KNOWN_ERRORS = new Set(['bad-email', 'bad-code', 'rate-limited', 'google-unavailable', 'cancelled', 'offline', 'unknown', 'not-configured']);
 
@@ -173,7 +174,7 @@ export function Account({ d, reload }: PageProps) {
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  autoFocus
+                  ref={focusOnMount}
                   aria-invalid={!!error}
                 />
                 <span className="help">{t('account.checkSpam')}</span>

@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { initialEngine, type EngineState } from '@/core/breaks';
+import { initialEngine, isPaused, type EngineState } from '@/core/breaks';
 import { freshStats, type Stats } from '@/core/gamification';
 import { sanitizeSettings, type Settings } from '@/core/settings';
 
@@ -54,10 +54,6 @@ export async function getSettings(): Promise<Settings> {
   return sanitizeSettings(await read('settings'));
 }
 
-export async function setSettings(s: Settings): Promise<void> {
-  await write('settings', s);
-}
-
 export async function getEngine(): Promise<EngineState> {
   const e = await read('engine');
   if (e && typeof e.nextDueAt === 'number') {
@@ -72,6 +68,43 @@ export async function getEngine(): Promise<EngineState> {
 
 export async function setEngine(e: EngineState): Promise<void> {
   await write('engine', e);
+  await publishDue(e);
+}
+
+export async function setSettings(s: Settings): Promise<void> {
+  await write('settings', s);
+  await publishDue(undefined, s);
+}
+
+export const WAKE_ALARM = 'vb-wake';
+
+/** Last value written, so the hot path (every answer writes the engine) skips no-op writes. */
+let published: { due: number | null; wake: number | null } | undefined;
+
+/**
+ * Tell the site script when the next break is due (`vbDueAt`: a time, 0 while a break is on,
+ * absent when there are no breaks) and set one alarm for the next moment the badge or a
+ * break changes. This replaces a once-a-minute alarm and listeners on every tab event.
+ */
+export async function publishDue(e?: EngineState, s?: Settings): Promise<void> {
+  const [engine, settings] = await Promise.all([e ?? getEngine(), s ?? getSettings()]);
+  const now = Date.now();
+  let due: number | null = null;
+  let wake: number | null = null;
+  if (settings.onboarded) {
+    const paused = isPaused(engine, now);
+    if (engine.scheduled) due = 0;
+    else {
+      due = paused ? Math.max(engine.nextDueAt, engine.pausedUntil) : engine.nextDueAt;
+      wake = paused ? engine.pausedUntil : engine.nextDueAt;
+    }
+  }
+  if (published?.due === due && published.wake === wake) return;
+  published = { due, wake };
+  await Promise.all([
+    due === null ? browser.storage.local.remove('vbDueAt') : browser.storage.local.set({ vbDueAt: due }),
+    wake !== null && wake > now ? browser.alarms.create(WAKE_ALARM, { when: wake }) : browser.alarms.clear(WAKE_ALARM),
+  ]);
 }
 
 export async function getStats(): Promise<Stats> {

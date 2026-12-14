@@ -5,7 +5,7 @@ import type { Settings } from '@/core/settings';
 import { useT } from '@/shared/i18n';
 import { rpc, type BreakView } from '@/shared/messages';
 import { Segmented, Stepper, Switch } from '@/shared/ui/controls';
-import { requestSiteAccess } from '@/shared/ui/hooks';
+import { requestSiteAccess, focusOnMount } from '@/shared/ui/hooks';
 import { Arrow, Check, Mark } from '@/shared/ui/icons';
 import { Quiz } from '@/shared/ui/Quiz';
 import { LevelCards, SiteEditor } from './Settings';
@@ -97,7 +97,7 @@ export function Welcome({ d, reload }: PageProps) {
           <h1>{t('welcome.hello')}</h1>
           <p className="lead">{t('welcome.helloBody')}</p>
           <div className="nav">
-            <button className="btn btn-primary" onClick={next} autoFocus>
+            <button className="btn btn-primary" onClick={next} ref={focusOnMount}>
               {t('welcome.start')} <Arrow width={16} height={16} />
             </button>
           </div>
@@ -214,7 +214,7 @@ export function Welcome({ d, reload }: PageProps) {
           <h1>{t('welcome.done')}</h1>
           <p className="lead">{t('welcome.doneBody', { n: s.intervalMinutes })}</p>
           <div className="nav">
-            <button className="btn btn-primary" onClick={() => navigate('practice')} autoFocus>
+            <button className="btn btn-primary" onClick={() => navigate('practice')} ref={focusOnMount}>
               {t('welcome.tryPractice')}
             </button>
             <button className="btn btn-ghost" onClick={() => navigate('today')}>

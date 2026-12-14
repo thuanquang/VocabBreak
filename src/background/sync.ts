@@ -1,3 +1,4 @@
+import { browser } from 'wxt/browser';
 import { sanitizeSettings } from '@/core/settings';
 import type { Stats } from '@/core/gamification';
 import type { Progress } from '@/core/srs';
@@ -7,7 +8,19 @@ import { allCustom, db, dirtyRows, markClean, putCustom, putProgress, putRemote 
 import { invalidateCards } from './decks';
 import { emit } from './events';
 import { getSettings, getStats, getSyncMeta, setSettings, setSyncMeta, withLock } from './store';
-import { authProviders, currentUser, supabase, supabaseConfigured } from './supabase';
+import { authProviders, currentUser, select, supabaseConfigured, upsert } from './supabase';
+
+export const SYNC_ALARM = 'vb-sync';
+
+/** The 30-minute sync runs only while someone is signed in; signed out, nothing wakes for it. */
+export async function syncAlarm(): Promise<void> {
+  if (supabaseConfigured && (await currentUser().catch(() => null))) {
+    const existing = await browser.alarms.get(SYNC_ALARM);
+    if (!existing) await browser.alarms.create(SYNC_ALARM, { periodInMinutes: 30 });
+  } else {
+    await browser.alarms.clear(SYNC_ALARM);
+  }
+}
 
 let syncing = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -60,17 +73,17 @@ function overlap(cursor: string | null): string | null {
 }
 
 async function pullContent(): Promise<void> {
-  const sb = supabase();
-  if (!sb) return;
+  if (!supabaseConfigured) return;
   const meta = await getSyncMeta();
-  let query = sb.from('vb_cards').select('id, cefr, data, published, updated_at').order('updated_at').limit(PAGE);
-  if (meta.lastContentPullAt) query = query.gt('updated_at', meta.lastContentPullAt);
-  const { data, error } = await query;
-  if (error) throw error;
-  if (!data?.length) return;
+  const data = await select<{ id: string; cefr: string; data: Partial<WordCard>; published: boolean; updated_at: string }>(
+    'vb_cards',
+    'id,cefr,data,published,updated_at',
+    { order: 'updated_at', limit: PAGE, anon: true, filters: meta.lastContentPullAt ? [['updated_at', 'gt', meta.lastContentPullAt]] : [] },
+  );
+  if (!data.length) return;
   const add: WordCard[] = [];
   const remove: string[] = [];
-  for (const row of data as Array<{ id: string; cefr: string; data: Partial<WordCard>; published: boolean; updated_at: string }>) {
+  for (const row of data) {
     const d = row.data ?? {};
     if (!row.published || !CEFR_LEVELS.includes(row.cefr as WordCard['cefr']) || !d.word || !d.def) {
       remove.push(row.id);
@@ -97,16 +110,13 @@ async function pullContent(): Promise<void> {
 }
 
 async function syncUserData(userId: string): Promise<void> {
-  const sb = supabase()!;
   const meta = await getSyncMeta();
 
   // 1. Settings: newest wins.
-  const { data: profile, error: pErr } = await sb
-    .from('vb_profiles')
-    .select('settings, settings_updated_at')
-    .eq('user_id', userId)
-    .maybeSingle();
-  if (pErr) throw pErr;
+  const [profile] = await select<{ settings: unknown; settings_updated_at: number }>('vb_profiles', 'settings,settings_updated_at', {
+    filters: [['user_id', 'eq', userId]],
+    limit: 1,
+  });
   const remoteAt = Number(profile?.settings_updated_at ?? 0);
   if (profile && remoteAt > meta.settingsUpdatedAt && !meta.settingsDirty) {
     await withLock(async () => {
@@ -118,10 +128,7 @@ async function syncUserData(userId: string): Promise<void> {
   } else if (!profile || meta.settingsDirty || meta.settingsUpdatedAt > remoteAt) {
     const settings = await getSettings();
     const at = meta.settingsUpdatedAt || Date.now();
-    const { error } = await sb
-      .from('vb_profiles')
-      .upsert({ user_id: userId, settings, settings_updated_at: at }, { onConflict: 'user_id' });
-    if (error) throw error;
+    await upsert('vb_profiles', { user_id: userId, settings, settings_updated_at: at }, 'user_id');
     meta.settingsDirty = false;
     meta.settingsUpdatedAt = at;
   }
@@ -136,8 +143,7 @@ async function syncUserData(userId: string): Promise<void> {
       due_at: p.dueAt,
       reviewed_at: p.reviewedAt,
     }));
-    const { error } = await sb.from('vb_card_progress').upsert(chunk, { onConflict: 'user_id,card_id' });
-    if (error) throw error;
+    await upsert('vb_card_progress', chunk, 'user_id,card_id');
   }
   for (let i = 0; i < dirty.custom.length; i += PAGE) {
     const chunk = dirty.custom.slice(i, i + PAGE).map(({ dirty: _d, ...w }) => ({
@@ -147,8 +153,7 @@ async function syncUserData(userId: string): Promise<void> {
       deleted: !!w.deleted,
       updated_at: w.updatedAt,
     }));
-    const { error } = await sb.from('vb_custom_words').upsert(chunk, { onConflict: 'user_id,id' });
-    if (error) throw error;
+    await upsert('vb_custom_words', chunk, 'user_id,id');
   }
   await markClean(
     dirty.progress.map((p) => ({ id: p.cardId, at: p.reviewedAt })),
@@ -161,12 +166,13 @@ async function syncUserData(userId: string): Promise<void> {
   let cursor = overlap(meta.lastProgressPullAt);
   const d = await db();
   for (;;) {
-    let q = sb.from('vb_card_progress').select('card_id, state, reviewed_at, synced_at').order('synced_at').limit(PAGE);
-    if (cursor) q = q.gt('synced_at', cursor);
-    const { data, error } = await q;
-    if (error) throw error;
-    if (!data?.length) break;
-    for (const row of data as Array<{ card_id: string; state: Progress; reviewed_at: number; synced_at: string }>) {
+    const data = await select<{ card_id: string; state: Progress; reviewed_at: number; synced_at: string }>(
+      'vb_card_progress',
+      'card_id,state,reviewed_at,synced_at',
+      { order: 'synced_at', limit: PAGE, filters: cursor ? [['synced_at', 'gt', cursor]] : [] },
+    );
+    if (!data.length) break;
+    for (const row of data) {
       const local = await d.get('progress', row.card_id);
       if (!local || Number(row.reviewed_at) > local.reviewedAt) await putProgress(row.state, false);
     }
@@ -176,12 +182,13 @@ async function syncUserData(userId: string): Promise<void> {
   let wordCursor = overlap(meta.lastWordsPullAt);
   const localWords = new Map((await allCustom(true)).map((w) => [w.id, w]));
   for (;;) {
-    let q = sb.from('vb_custom_words').select('id, data, deleted, updated_at, synced_at').order('synced_at').limit(PAGE);
-    if (wordCursor) q = q.gt('synced_at', wordCursor);
-    const { data, error } = await q;
-    if (error) throw error;
-    if (!data?.length) break;
-    for (const row of data as Array<{ id: string; data: CustomWord; deleted: boolean; updated_at: number; synced_at: string }>) {
+    const data = await select<{ id: string; data: CustomWord; deleted: boolean; updated_at: number; synced_at: string }>(
+      'vb_custom_words',
+      'id,data,deleted,updated_at,synced_at',
+      { order: 'synced_at', limit: PAGE, filters: wordCursor ? [['synced_at', 'gt', wordCursor]] : [] },
+    );
+    if (!data.length) break;
+    for (const row of data) {
       const local = localWords.get(row.id);
       if (!local || Number(row.updated_at) > local.updatedAt) {
         await putCustom({ ...row.data, deleted: row.deleted, source: 'custom' }, false);
@@ -197,18 +204,13 @@ async function syncUserData(userId: string): Promise<void> {
   // 4. Stats: push this device's, read the others'.
   if (meta.statsDirty || !meta.lastSyncAt) {
     const stats = await getStats();
-    const { error } = await sb
-      .from('vb_device_stats')
-      .upsert({ user_id: userId, device_id: meta.deviceId, stats }, { onConflict: 'user_id,device_id' });
-    if (error) throw error;
+    await upsert('vb_device_stats', { user_id: userId, device_id: meta.deviceId, stats }, 'user_id,device_id');
     meta.statsDirty = false;
   }
-  const { data: others, error: oErr } = await sb
-    .from('vb_device_stats')
-    .select('device_id, stats')
-    .neq('device_id', meta.deviceId);
-  if (oErr) throw oErr;
-  meta.others = (others ?? []).map((o) => o.stats as Stats);
+  const others = await select<{ device_id: string; stats: Stats }>('vb_device_stats', 'device_id,stats', {
+    filters: [['device_id', 'neq', meta.deviceId]],
+  });
+  meta.others = others.map((o) => o.stats);
 
   meta.lastSyncAt = Date.now();
   meta.lastError = null;

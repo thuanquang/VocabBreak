@@ -92,3 +92,15 @@ export function useAsync() {
   }, []);
   return { busy, run };
 }
+
+/**
+ * Callback ref that focuses an element once, when it mounts. Stands in for `autoFocus`,
+ * which React emulates but Preact (what we ship) leaves to the browser, and browsers only
+ * honour it on page load.
+ */
+export function focusOnMount(el: HTMLElement | null): void {
+  if (el && !el.dataset.vbFocused) {
+    el.dataset.vbFocused = '1';
+    el.focus();
+  }
+}

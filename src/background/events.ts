@@ -2,7 +2,7 @@
 type Listener = () => void;
 const listeners = new Map<string, Set<Listener>>();
 
-export type BgEvent = 'data-changed' | 'settings-changed' | 'state-changed';
+export type BgEvent = 'data-changed' | 'settings-changed' | 'state-changed' | 'auth-changed';
 
 export function on(event: BgEvent, fn: Listener): void {
   if (!listeners.has(event)) listeners.set(event, new Set());

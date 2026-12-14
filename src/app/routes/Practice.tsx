@@ -5,6 +5,7 @@ import { useT } from '@/shared/i18n';
 import { rpc, type BreakView } from '@/shared/messages';
 import { Quiz } from '@/shared/ui/Quiz';
 import { Play } from '@/shared/ui/icons';
+import { focusOnMount } from '@/shared/ui/hooks';
 
 export function Practice({ d, reload }: PageProps) {
   const t = useT();
@@ -94,7 +95,7 @@ export function Practice({ d, reload }: PageProps) {
             {t('nav.settings')}
           </a>
         ) : (
-          <button className="btn btn-primary" onClick={start} disabled={busy} autoFocus>
+          <button className="btn btn-primary" onClick={start} disabled={busy} ref={focusOnMount}>
             <Play width={16} height={16} />
             {t('practice.start')}
           </button>

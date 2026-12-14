@@ -3,11 +3,10 @@ import { openApp } from '@/shared/nav';
 import { breakNow, tick, updateBadge, broadcast } from './engine';
 import { on } from './events';
 import { registerRpc } from './rpc';
-import { getSettings, setPendingWord } from './store';
-import { markStatsDirty, scheduleSync, syncNow } from './sync';
+import { syncSentinel } from './sentinel';
+import { getSettings, publishDue, setPendingWord, WAKE_ALARM } from './store';
+import { markStatsDirty, scheduleSync, syncAlarm, syncNow, SYNC_ALARM } from './sync';
 
-const TICK_ALARM = 'vb-tick';
-const SYNC_ALARM = 'vb-sync';
 const MENU_ID = 'vb-add-word';
 const MENU_PRACTICE = 'vb-practice';
 const MENU_BREAK = 'vb-break-now';
@@ -26,6 +25,11 @@ async function setupMenus(): Promise<void> {
 }
 
 /**
+ * The worker is meant to sleep. It wakes for: one alarm at the next moment that matters
+ * (break due, pause over), a message from the site script when a break is due on a page
+ * that's on screen, the 30-minute sync while signed in, and the learner's own clicks.
+ * No tab, navigation or focus listeners: those fire constantly in every tab.
+ *
  * Every listener is registered synchronously when the worker starts, so events that woke
  * the worker are never missed.
  */
@@ -33,36 +37,36 @@ export function startBackground(): void {
   registerRpc();
 
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
+    await browser.alarms.clear('vb-tick'); // the once-a-minute alarm of earlier versions
     await setupMenus();
-    await browser.alarms.create(TICK_ALARM, { periodInMinutes: 1 });
-    await browser.alarms.create(SYNC_ALARM, { periodInMinutes: 30 });
+    await publishDue();
+    await syncSentinel(true);
+    await syncAlarm();
     if (reason === 'install') void openApp('#/welcome');
     void updateBadge();
   });
 
   browser.runtime.onStartup.addListener(() => {
-    void browser.alarms.create(TICK_ALARM, { periodInMinutes: 1 });
-    void browser.alarms.create(SYNC_ALARM, { periodInMinutes: 30 });
+    void publishDue();
     void updateBadge();
-    void syncNow();
+    void syncNow().then(() => syncAlarm());
   });
 
-  browser.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === TICK_ALARM) {
-      void tick();
-      void updateBadge();
+  browser.alarms.onAlarm.addListener(async (alarm) => {
+    if (alarm.name === WAKE_ALARM) {
+      await tick();
+      await updateBadge();
+      await publishDue();
     } else if (alarm.name === SYNC_ALARM) {
       void syncNow();
     }
   });
 
-  browser.tabs.onActivated.addListener(() => void tick());
-  browser.tabs.onUpdated.addListener((tabId, change, tab) => {
-    if (!tab.active) return;
-    if (change.status === 'complete' || change.url) void tick({ id: tabId, url: tab.url });
-  });
-  browser.windows.onFocusChanged.addListener((windowId) => {
-    if (windowId !== browser.windows.WINDOW_ID_NONE) void tick();
+  browser.runtime.onMessage.addListener((msg: unknown, sender) => {
+    if ((msg as { vbDue?: boolean } | null)?.vbDue !== true) return undefined;
+    if (sender.id !== browser.runtime.id || sender.tab?.id == null) return undefined;
+    void tick({ id: sender.tab.id, url: sender.tab.url });
+    return undefined;
   });
 
   browser.contextMenus.onClicked.addListener(async (info) => {
@@ -73,7 +77,11 @@ export function startBackground(): void {
     await openApp('#/words/add');
   });
 
-  browser.permissions.onAdded.addListener(() => void tick());
+  browser.permissions.onAdded.addListener(async () => {
+    await syncSentinel(true);
+    void tick();
+  });
+  browser.permissions.onRemoved.addListener(() => void syncSentinel());
 
   on('data-changed', () => {
     void markStatsDirty();
@@ -81,8 +89,10 @@ export function startBackground(): void {
   });
   on('settings-changed', () => {
     void setupMenus();
+    void syncSentinel();
     scheduleSync(3_000);
   });
+  on('auth-changed', () => void syncAlarm());
   on('state-changed', () => {
     void browser.runtime.sendMessage({ vbPush: 'state.changed' }).catch(() => undefined);
   });

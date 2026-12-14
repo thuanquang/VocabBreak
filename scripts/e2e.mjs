@@ -222,23 +222,47 @@ try {
   if ((await engineState(sw)).pausedUntil > Date.now()) fail('resume did not clear the pause');
 
   // A real break on the quiz site.
+  // Add the quiz site through the real settings call, which registers the site script there.
+  const st0 = await settings(sw);
+  const upd = await rpcFrom(app, 'settings.update', { penaltySeconds: 5, questionsPerBreak: 2, blockList: [...st0.blockList, 'quiz.test'] });
+  if (!upd.ok) fail(`settings.update failed: ${upd.error}`);
+  let registered = [];
+  for (let i = 0; i < 20 && !registered.some((m) => m.includes('quiz.test')); i++) {
+    await app.waitForTimeout(100);
+    registered = await sw.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts()).map((c) => c.matches).flat());
+  }
+  if (!registered.some((m) => m.includes('quiz.test'))) fail(`site script not registered for quiz.test (${registered})`);
+  if (registered.some((m) => m === '<all_urls>' || m === '*://*/*')) fail('site script registered everywhere');
+  // The once-a-minute alarm is gone; only the wake alarm (and sync, when signed in) exist.
+  const alarms = await sw.evaluate(async () => (await chrome.alarms.getAll()).map((a) => a.name));
+  if (alarms.includes('vb-tick')) fail('the per-minute alarm still exists');
+  if (!alarms.includes('vb-wake')) fail(`no wake alarm (${alarms})`);
+
+  // Make the break come due 4 s after the page loads, then just wait: the page's own script
+  // asks for it. No reload, no tab event.
   const site = await ctx.newPage();
   site.on('pageerror', (e) => errors.push(`site: ${e.message}`));
+  await sw.evaluate(async () => {
+    const at = Date.now() + 4000;
+    const s = (await chrome.storage.local.get('engine')).engine;
+    s.nextDueAt = at;
+    await chrome.storage.local.set({ engine: s, vbDueAt: at });
+  });
   await site.goto('http://quiz.test/');
   await site.bringToFront();
-  await sw.evaluate(async () => {
-    const { settings } = await chrome.storage.local.get('settings');
-    await chrome.storage.local.set({ settings: { ...settings, penaltySeconds: 5, questionsPerBreak: 2, blockList: [...settings.blockList, 'quiz.test'] } });
-    const s = (await chrome.storage.local.get('engine')).engine;
-    s.nextDueAt = Date.now() - 1000;
-    await chrome.storage.local.set({ engine: s });
-  });
-  // Trigger a tick by reloading (tabs.onUpdated → complete).
-  await site.reload();
+  const heapBefore = await jsHeap(site);
   const host = site.locator('vocabbreak-overlay');
-  await host.waitFor({ state: 'attached', timeout: 10_000 });
+  if (await site.evaluate(() => !!document.querySelector('vocabbreak-overlay'))) fail('break showed before it was due');
+  await host.waitFor({ state: 'attached', timeout: 12_000 });
   await site.waitForTimeout(1200);
   await shot(site, '16-break-question');
+  // Only the font subsets the card draws are fetched, from files rather than the script.
+  const fontState = await site.evaluate(() => [...document.fonts].filter((f) => f.family.includes('VB')).map((f) => f.status));
+  const fontsLoaded = fontState.filter((x) => x === 'loaded').length;
+  console.log(`fonts: ${fontsLoaded} of ${fontState.length} faces loaded`);
+  if (!fontsLoaded) fail('no break-card fonts loaded');
+  if (fontsLoaded === fontState.length) fail('every font face loaded: unicode-range laziness is not working');
+  console.log(`page JS heap: ${heapBefore} KB before the break, ${await jsHeap(site)} KB during`);
 
   // Closed shadow root: the page cannot reach inside.
   const open = await site.evaluate(() => document.querySelector('vocabbreak-overlay')?.shadowRoot ?? null);
@@ -322,6 +346,18 @@ try {
   await ctx.close();
   server.close();
   rmSync(userDataDir, { recursive: true, force: true });
+}
+
+async function jsHeap(page) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('HeapProfiler.collectGarbage');
+    await cdp.send('Performance.enable');
+    const { metrics } = await cdp.send('Performance.getMetrics');
+    return Math.round(metrics.find((m) => m.name === 'JSHeapUsedSize').value / 1024);
+  } finally {
+    await cdp.detach();
+  }
 }
 
 async function rpcFrom(page, method, ...params) {
