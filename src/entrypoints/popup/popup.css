@@ -19,6 +19,10 @@ html.vb body {
   padding: 0 16px;
 }
 
+.vb .pop .notice {
+  font-size: 14px;
+}
+
 .vb .pop .notice .btn {
   flex: none;
   min-height: 38px;
@@ -81,7 +85,7 @@ html.vb body {
   right: 0;
   width: 8px;
   height: 40px;
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
   background: var(--accent);
 }
 

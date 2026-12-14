@@ -97,7 +97,7 @@ export function Welcome({ d, reload }: PageProps) {
           <h1>{t('welcome.hello')}</h1>
           <p className="lead">{t('welcome.helloBody')}</p>
           <div className="nav">
-            <button className="btn btn-accent" onClick={next} autoFocus>
+            <button className="btn btn-primary" onClick={next} autoFocus>
               {t('welcome.start')} <Arrow width={16} height={16} />
             </button>
           </div>
@@ -214,7 +214,7 @@ export function Welcome({ d, reload }: PageProps) {
           <h1>{t('welcome.done')}</h1>
           <p className="lead">{t('welcome.doneBody', { n: s.intervalMinutes })}</p>
           <div className="nav">
-            <button className="btn btn-accent" onClick={() => navigate('practice')} autoFocus>
+            <button className="btn btn-primary" onClick={() => navigate('practice')} autoFocus>
               {t('welcome.tryPractice')}
             </button>
             <button className="btn btn-ghost" onClick={() => navigate('today')}>
@@ -258,7 +258,7 @@ export function Welcome({ d, reload }: PageProps) {
               </button>
               <span className="spacer" />
               {step === 'access' ? (
-                <button className="btn btn-primary" onClick={finish} disabled={busy}>
+                <button className={`btn ${access === 'granted' ? 'btn-primary' : 'btn-ghost'}`} onClick={finish} disabled={busy}>
                   {t('common.continue')} <Arrow width={16} height={16} />
                 </button>
               ) : (

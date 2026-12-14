@@ -142,7 +142,7 @@ export function Account({ d, reload }: PageProps) {
                     {t('common.cancel')}
                   </button>
                   <button
-                    className="btn btn-accent"
+                    className="btn btn-danger"
                     onClick={async () => {
                       setConfirmDelete(false);
                       const r = await rpc('auth.deleteData').catch(() => ({ ok: false, error: 'unknown' }));

@@ -125,7 +125,7 @@ export function SiteEditor({
           autoCapitalize="off"
           spellCheck={false}
         />
-        <button className="btn btn-primary" type="submit" disabled={!input.trim()}>
+        <button className="btn btn-ghost" type="submit" disabled={!input.trim()}>
           {t('settings.addSiteButton')}
         </button>
       </form>
@@ -418,7 +418,7 @@ function ResetDialog({ onClose, onDone }: { onClose: () => void; onDone: () => P
             {t('common.cancel')}
           </button>
           <button
-            className="btn btn-accent"
+            className="btn btn-danger"
             disabled={!ok || busy}
             onClick={async () => {
               setBusy(true);

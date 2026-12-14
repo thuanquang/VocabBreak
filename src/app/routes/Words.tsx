@@ -115,7 +115,7 @@ export function Words({ d, adding }: PageProps & { adding: boolean }) {
           <span className="eyebrow">{rows ? t('words.count', { n: formatNumber(t.lang, rows.length) }) : t('common.loading')}</span>
           <h1>{t('words.title')}</h1>
         </div>
-        <button className="btn btn-accent" onClick={() => navigate('words/add')}>
+        <button className="btn btn-primary" onClick={() => navigate('words/add')}>
           <Plus width={16} height={16} /> {t('words.add')}
         </button>
       </header>
@@ -157,7 +157,7 @@ export function Words({ d, adding }: PageProps & { adding: boolean }) {
           <span className="glyph">Aa</span>
           <p>{filter === 'mine' && !q ? t('words.emptyMine') : t('words.empty')}</p>
           {filter === 'mine' && (
-            <button className="btn btn-primary" onClick={() => navigate('words/add')}>
+            <button className="btn btn-ghost" onClick={() => navigate('words/add')}>
               <Plus width={16} height={16} /> {t('words.add')}
             </button>
           )}
@@ -214,7 +214,7 @@ export function Words({ d, adding }: PageProps & { adding: boolean }) {
               <button className="btn btn-ghost" onClick={() => setConfirm(null)}>
                 {t('common.cancel')}
               </button>
-              <button className="btn btn-accent" onClick={() => remove(confirm)}>
+              <button className="btn btn-danger" onClick={() => remove(confirm)}>
                 {t('common.delete')}
               </button>
             </>

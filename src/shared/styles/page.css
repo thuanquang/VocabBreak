@@ -265,7 +265,7 @@ html.vb #root {
   align-items: center;
   height: 22px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -276,9 +276,9 @@ html.vb #root {
 }
 
 .vb .tag.accent {
-  background: var(--accent-soft);
+  background: transparent;
   color: var(--accent-ink);
-  border-color: transparent;
+  border-color: var(--rule-strong);
 }
 
 .vb .tag.teal {
@@ -380,14 +380,16 @@ html.vb #root {
   gap: 12px;
   padding: 12px 14px;
   border-radius: var(--r-md);
-  background: var(--accent-soft);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
 .vb .notice.info {
-  background: var(--teal-soft);
+  border-left-color: var(--teal);
 }
 
 .vb .notice .grow {
@@ -418,7 +420,7 @@ html.vb #root {
   max-height: calc(100vh - 40px);
   overflow-y: auto;
   background: var(--card);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-lg);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
   animation: vb-rise var(--t-slow) var(--ease-spring) both;

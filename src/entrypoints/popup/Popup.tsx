@@ -91,7 +91,7 @@ function PopupBody({ d, reload }: { d: Dashboard; reload: () => Promise<void> })
       <section className="hero setup">
         <h2 className="display">{t('popup.finishSetup')}</h2>
         <p className="muted">{t('popup.finishSetupBody')}</p>
-        <button className="btn btn-accent" onClick={() => go('#/welcome')}>
+        <button className="btn btn-primary" onClick={() => go('#/welcome')}>
           {t('popup.finishSetup')} <Arrow width={16} height={16} />
         </button>
       </section>
@@ -166,7 +166,7 @@ function PopupBody({ d, reload }: { d: Dashboard; reload: () => Promise<void> })
               ? t('popup.missingAll')
               : t('popup.missingSites', { sites: d.missingSites.slice(0, 3).join(', ') + (d.missingSites.length > 3 ? '…' : '') })}
           </div>
-          <button className="btn btn-primary btn-sm" onClick={grant}>
+          <button className="btn btn-ghost btn-sm" onClick={grant}>
             {t('popup.grant')}
           </button>
         </div>

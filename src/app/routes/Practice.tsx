@@ -94,7 +94,7 @@ export function Practice({ d, reload }: PageProps) {
             {t('nav.settings')}
           </a>
         ) : (
-          <button className="btn btn-accent" onClick={start} disabled={busy} autoFocus>
+          <button className="btn btn-primary" onClick={start} disabled={busy} autoFocus>
             <Play width={16} height={16} />
             {t('practice.start')}
           </button>

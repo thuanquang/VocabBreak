@@ -82,7 +82,7 @@ export function Today({ d, reload }: PageProps) {
               ? t('popup.missingAll')
               : t('popup.missingSites', { sites: d.missingSites.join(', ') })}
           </div>
-          <button className="btn btn-primary btn-sm" onClick={grant}>
+          <button className="btn btn-ghost btn-sm" onClick={grant}>
             {t('popup.grant')}
           </button>
         </div>
