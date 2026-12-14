@@ -85,10 +85,8 @@
 }
 
 .vb-quiz .eyebrow {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -127,7 +125,7 @@
   padding: 0 9px;
   border-radius: 99px;
   border: 1px solid var(--rule-strong);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ink-2);
@@ -410,7 +408,7 @@
 }
 
 .vb-quiz .blank-input::placeholder {
-  color: var(--faint);
+  color: var(--muted);
   font-style: normal;
   opacity: 0.6;
 }
@@ -459,7 +457,7 @@
 }
 
 .vb-quiz .type-field::placeholder {
-  color: var(--faint);
+  color: var(--muted);
   font-family: var(--font-sans);
   font-size: 15px;
 }
@@ -469,7 +467,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -667,7 +665,7 @@
   height: 26px;
   padding: 0 10px;
   border-radius: 99px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -730,28 +728,6 @@
   z-index: 0;
 }
 
-/* highlighter sweep on a correct answer */
-.vb-quiz .entry.ok .hw::before {
-  content: '';
-  position: absolute;
-  left: -4px;
-  right: -6px;
-  bottom: 2px;
-  height: 0.46em;
-  background: var(--highlight);
-  border-radius: 3px 8px 4px 6px;
-  z-index: -1;
-  transform-origin: left;
-  transform: rotate(-1deg);
-  animation: vb-sweep 520ms var(--ease-out) both 160ms;
-}
-
-@keyframes vb-sweep {
-  from {
-    transform: rotate(-1deg) scaleX(0);
-  }
-}
-
 .vb-quiz .entry .pos {
   font-family: var(--font-display);
   font-style: italic;
@@ -795,10 +771,13 @@
 }
 
 .vb-quiz .entry .ex mark {
-  background: linear-gradient(transparent 55%, var(--highlight) 55%);
-  color: inherit;
-  font-weight: 600;
-  padding: 0 1px;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
 }
 
 .vb-quiz .entry .ex-vi {
@@ -832,7 +811,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -916,7 +895,7 @@
 }
 
 .vb-quiz .tally .k {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -959,7 +938,7 @@
 }
 
 .vb-quiz .unlock span {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 

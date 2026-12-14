@@ -119,7 +119,7 @@
   border-radius: 99px;
   background: var(--accent);
   color: #fffdf8;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -164,7 +164,7 @@
 }
 
 .vb .small {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .vb .rail-streak {
@@ -260,17 +260,6 @@
 
 .vb .today-grid > .panel {
   padding: 22px;
-  animation: vb-page 500ms var(--ease-out) both;
-}
-
-.vb .today-grid > .panel:nth-child(2) {
-  animation-delay: 60ms;
-}
-.vb .today-grid > .panel:nth-child(3) {
-  animation-delay: 120ms;
-}
-.vb .today-grid > .panel:nth-child(4) {
-  animation-delay: 180ms;
 }
 
 .vb .goal-card {
@@ -290,7 +279,7 @@
 .vb .goal-card .ring-big small {
   display: block;
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
   margin-top: 4px;
@@ -469,7 +458,7 @@
   font-weight: 700;
   font-size: 16px;
   background: var(--paper-2);
-  color: var(--faint);
+  color: var(--muted);
   border: 1.5px dashed var(--rule-strong);
 }
 
@@ -491,7 +480,7 @@
 }
 
 .vb .ach span {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -692,9 +681,13 @@
 }
 
 .vb .word-detail .ex mark {
-  background: linear-gradient(transparent 55%, var(--highlight) 55%);
-  color: inherit;
-  font-weight: 600;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
 }
 
 .vb .word-detail .actions {
@@ -706,7 +699,7 @@
 
 .vb .word-detail .actions .info {
   margin-right: auto;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -775,7 +768,7 @@
 }
 
 .vb .kpi span {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -835,7 +828,7 @@
   justify-content: flex-end;
   gap: 4px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -851,7 +844,7 @@
   gap: 3px;
   min-width: calc(var(--weeks) * 12px);
   height: 18px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -908,7 +901,7 @@
 }
 
 .vb .level-row .n {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   text-align: right;
 }
@@ -1032,7 +1025,7 @@
 }
 
 .vb .site .warn {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--accent-ink);
 }
@@ -1065,7 +1058,7 @@
 }
 
 .vb .mode-card span {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1104,7 +1097,7 @@
 }
 
 .vb .level-card span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.35;
 }
@@ -1151,10 +1144,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
 }
 
 .vb .or::before,
@@ -1257,18 +1248,7 @@
 .vb .welcome-art .sample {
   position: relative;
   width: min(400px, 100%);
-  transform: rotate(-3deg);
   color: var(--ink);
-}
-
-.vb .welcome-art .sample .card {
-  animation: vb-float 6s ease-in-out infinite;
-}
-
-@keyframes vb-float {
-  50% {
-    transform: translateY(-8px) rotate(0.6deg);
-  }
 }
 
 .vb .welcome-art .quote {

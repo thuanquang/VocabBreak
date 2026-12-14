@@ -10,6 +10,22 @@ html.vb body {
   padding: 14px 16px 12px;
 }
 
+/* Grid children may shrink to the 360px popup instead of pushing it wider. */
+.vb .pop > * {
+  min-width: 0;
+}
+
+.vb .pop .btn:not(.btn-icon) {
+  padding: 0 16px;
+}
+
+.vb .pop .notice .btn {
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+
 .vb .pop-head {
   display: flex;
   align-items: center;
@@ -36,11 +52,11 @@ html.vb body {
 }
 
 .vb .pop-head .lvl b {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .vb .pop-head .lvl span {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -91,16 +107,7 @@ html.vb body {
   height: 14px;
   border-radius: 99px;
   background: var(--accent);
-  animation: vb-ping 1.4s var(--ease-out) infinite;
-}
-
-@keyframes vb-ping {
-  0% {
-    box-shadow: 0 0 0 0 rgba(214, 69, 42, 0.5);
-  }
-  100% {
-    box-shadow: 0 0 0 14px rgba(214, 69, 42, 0);
-  }
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .vb .hero p {
@@ -173,7 +180,7 @@ html.vb body {
 }
 
 .vb .tile .label {
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.3;
   color: var(--muted);
   display: -webkit-box;
@@ -195,22 +202,15 @@ html.vb body {
 
 .vb .tile.streak.risk .flame {
   color: var(--marigold);
-  animation: vb-flicker 1.6s ease-in-out infinite;
 }
 
-@keyframes vb-flicker {
-  50% {
-    transform: scale(0.9) rotate(-4deg);
-    opacity: 0.75;
-  }
-}
 
 .vb .tile .freeze {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--teal);
 }
@@ -224,6 +224,7 @@ html.vb body {
 
 .vb .actions .grow {
   flex: 1;
+  min-width: 0;
 }
 
 .vb .due-badge {
@@ -235,11 +236,11 @@ html.vb body {
   border-radius: 99px;
   background: var(--accent);
   color: #fffdf8;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .vb .pop-note {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--accent-ink);
   margin: -4px 2px 0;
 }

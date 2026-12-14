@@ -113,10 +113,11 @@ try {
   // Popup (rendered as a page)
   const popup = await ctx.newPage();
   popup.on('pageerror', (e) => errors.push(`popup: ${e.message}`));
-  await popup.setViewportSize({ width: 360, height: 520 });
+  await popup.setViewportSize({ width: 360, height: 600 }); // Chrome's popup maximum
   await popup.goto(`chrome-extension://${id}/popup.html`);
   await popup.waitForSelector('.pop-head');
   await popup.waitForTimeout(400);
+  console.log('popup content height', await popup.evaluate(() => document.documentElement.scrollHeight));
   await shot(popup, '15-popup');
 
   // A real break on the quiz site.

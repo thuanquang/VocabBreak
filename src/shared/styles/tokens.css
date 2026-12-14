@@ -13,7 +13,7 @@
   --faint: #a39a8c;
   --rule: #e4dccd;
   --rule-strong: #cfc4b0;
-  --accent: #d6452a;
+  --accent: #c83e22;
   --accent-ink: #b53a22;
   --accent-soft: #f7ddd5;
   --teal: #1e5b55;
@@ -22,12 +22,13 @@
   --highlight: rgba(243, 181, 63, 0.55);
   --right: #2e7a4e;
   --right-soft: #dcefe2;
-  --wrong: #d6452a;
+  --wrong: #c83e22;
   --wrong-soft: #f9e1da;
   --shadow-card: 0 1px 0 rgba(27, 24, 20, 0.04), 0 18px 50px -12px rgba(27, 24, 20, 0.35),
     0 4px 12px -4px rgba(27, 24, 20, 0.12);
   --shadow-soft: 0 1px 0 rgba(27, 24, 20, 0.04), 0 8px 24px -10px rgba(27, 24, 20, 0.18);
-  --focus: 0 0 0 3px rgba(214, 69, 42, 0.28);
+  /* A crisp 2px ring, 2px off the control. */
+  --focus: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
   --scrim: rgba(27, 24, 20, 0.42);
 
   --font-display: 'VB Fraunces', 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -39,7 +40,8 @@
   --r-xl: 26px;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  /* Settles without overshooting (no bounce anywhere). */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 140ms;
   --t-med: 260ms;
   --t-slow: 460ms;
@@ -81,7 +83,7 @@
   --wrong-soft: #3a2119;
   --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.3), 0 24px 60px -12px rgba(0, 0, 0, 0.7);
   --shadow-soft: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
-  --focus: 0 0 0 3px rgba(239, 106, 76, 0.35);
+  --focus: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
   --scrim: rgba(8, 7, 5, 0.6);
   --grain-opacity: 0.08;
 }
@@ -144,8 +146,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   font-weight: 600;
-  font-size: 14.5px;
-  letter-spacing: 0.005em;
+  font-size: 15px;
   white-space: nowrap;
   transition:
     transform var(--t-fast) var(--ease-out),
@@ -154,6 +155,13 @@
     color var(--t-fast),
     box-shadow var(--t-fast);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Buttons answer the pointer: a 1px step up on hover, a 1px sink on press. */
+@media (hover: hover) and (pointer: fine) {
+  .vb .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 }
 
 .vb .btn:active:not(:disabled) {
@@ -197,7 +205,7 @@
 .vb .btn-quiet {
   background: transparent;
   color: var(--muted);
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
   font-weight: 500;
 }
@@ -208,14 +216,14 @@
 }
 
 .vb .btn-sm {
-  min-height: 34px;
+  min-height: 38px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 .vb .btn-icon {
-  width: 40px;
-  min-height: 40px;
+  width: 44px;
+  min-height: 44px;
   padding: 0;
   border-radius: 999px;
 }
@@ -229,7 +237,7 @@
   border-radius: 6px;
   border: 1px solid var(--rule-strong);
   border-bottom-width: 2px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
