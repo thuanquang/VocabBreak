@@ -34,7 +34,8 @@ export function Popup() {
 function PopupBody({ d, reload }: { d: Dashboard; reload: () => Promise<void> }) {
   const lang = d.settings.uiLanguage;
   const t = (k: MessageKey, v?: Record<string, string | number>) => translate(lang, k, v);
-  const now = useNow(1000);
+  // The ticker can lag fresh data by up to a second; never show more time than is left.
+  const now = Math.max(useNow(1000), Date.now());
   const [note, setNote] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
@@ -213,8 +214,8 @@ function PopupBody({ d, reload }: { d: Dashboard; reload: () => Promise<void> })
           <Play width={16} height={16} /> {t('popup.practice')}
           {d.mastery.dueNow > 0 && <span className="due-badge num">{d.mastery.dueNow}</span>}
         </button>
-        {d.settings.onboarded && !d.breakActive && (
-          <button className="btn btn-ghost" onClick={breakNow} disabled={busy || paused}>
+        {d.settings.onboarded && !d.breakActive && !paused && (
+          <button className="btn btn-ghost" onClick={breakNow} disabled={busy}>
             {t('popup.breakNow')}
           </button>
         )}
