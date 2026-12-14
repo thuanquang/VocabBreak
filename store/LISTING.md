@@ -4,11 +4,13 @@ Everything the developer dashboard asks for, ready to paste.
 
 ## Basics
 
-- **Name:** VocabBreak
+- **Name:** comes from the manifest: "VocabBreak — learn English while you browse" (Vietnamese listing uses the `vi` locale name)
 - **Summary (≤132 chars):** Short English vocabulary breaks on the sites you scroll. Spaced repetition, CEFR A1–C2, English & Vietnamese.
 - **Category:** Education
 - **Language:** English (add Vietnamese as a second listing language; the extension itself is localized)
 - **Icon:** `store/icon-128.png`
+- **Screenshots (1280x800):** `store/screenshots/1-break.png` … `4-words.png` (regenerate with `npm run e2e && npm run e2e -- --dark && npm run store:assets`)
+- **Small promo tile (440x280):** `store/promo-440x280.png`
 - **Privacy policy URL:** host `docs/PRIVACY.md` publicly and paste its link
 
 ## Description (English)
@@ -56,21 +58,25 @@ Helps the user learn English vocabulary by showing short quizzes on websites the
 |---|---|
 | `storage` | Saves the user's settings, word progress, custom words and stats locally. |
 | `unlimitedStorage` | Word decks, per-word review history and custom words can exceed the default 10 MB quota over months of use. |
-| `alarms` | Schedules the next vocabulary break and the daily reset. |
-| `scripting` | Injects the quiz card into the current tab when a break is due, only on sites the user has listed and granted. |
+| `alarms` | Schedules the next vocabulary break, the end of a pause, and background sync while signed in. |
+| `scripting` | Registers a tiny packaged content script only on the sites the user has listed and granted, so it can tell when a break is due, and injects the packaged quiz card there. No code is fetched remotely. |
 | `contextMenus` | Adds "Add to VocabBreak" for selected text, and quick "Practice now" / "Break now" entries on the toolbar icon. |
 | `identity` | Optional Google sign-in for cross-device sync via `launchWebAuthFlow`. |
 | Optional host permissions (`*://*/*`) | Requested at runtime only for each site the user adds to their list (or all sites only if they choose "everywhere" mode), so the quiz can be shown there. Nothing is read from pages. |
 
-**Remote code:** No. All code is bundled. The extension talks to Supabase (REST/auth) only for optional sync; no scripts are loaded remotely.
+**Remote code:** No. All code is bundled. The extension talks to Supabase (REST/auth) only for optional sync, and to api.dictionaryapi.dev to look up a word the user adds; both return data only, never code.
 
 ## Data usage (privacy practices tab)
 
 Collected **only if the user signs in**:
 - Personally identifiable information: email address (and Google name, if Google sign-in is used)
 - User activity: learning progress (answers per word, streaks, XP)
-- Website content: none
-- Web history: **not collected**
+
+Sent when the user adds a word (signed in or not):
+- Website content: **tick it.** A word the user selects on a page and chooses "Add to VocabBreak" for is sent to api.dictionaryapi.dev to look up its definition.
+
+Not collected:
+- Web history, location, health, financial, authentication info (passwords), personal communications
 
 Certify:
 - Not sold to third parties
@@ -79,10 +85,6 @@ Certify:
 
 ## Screenshots (1280×800)
 
-Re-generate with `npm run e2e` (light) and `npm run e2e -- --dark`, then pick from
-`e2e-artifacts/`. Suggested set:
-1. The break card over a page (`*-16-break-question.png`)
-2. Feedback with the dictionary entry (`*-17-break-wrong.png`)
-3. Today dashboard (`*-08-today.png`)
-4. Words list (`*-09-words.png`)
-5. Welcome / level pick (`*-03-level.png`)
+Ready in `store/screenshots/` (break card, feedback, practice in dark mode, word list) and the
+small promo tile in `store/promo-440x280.png`. Regenerate with `npm run e2e`,
+`npm run e2e -- --dark`, then `npm run store:assets`.

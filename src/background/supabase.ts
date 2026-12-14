@@ -104,7 +104,7 @@ async function session(): Promise<Session | null> {
       return next;
     } catch (err) {
       // A rejected refresh token means the session is over; a network error doesn't.
-      if (err instanceof SupabaseError && err.status >= 400 && err.status < 500) {
+      if (err instanceof SupabaseError && (err.status === 400 || err.status === 401)) {
         await writeSession(null);
         return null;
       }

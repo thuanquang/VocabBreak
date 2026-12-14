@@ -7,7 +7,6 @@ const LATIN =
 const VIETNAMESE =
   'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB';
 
-let registered = false;
 
 /**
  * Font files are web-accessible with `use_dynamic_url`, so their URL changes every browser
@@ -18,8 +17,11 @@ let registered = false;
  * prefixed so they can't clash with the page's own fonts.
  */
 export function registerFonts(): void {
-  if (registered || typeof FontFace === 'undefined') return;
-  registered = true;
+  // Kept on the script's global, not in a module variable: every break injects the card
+  // afresh into the same isolated world, and the faces only need adding once per page.
+  const g = globalThis as { __vbFonts?: boolean };
+  if (g.__vbFonts || typeof FontFace === 'undefined') return;
+  g.__vbFonts = true;
   const faces: Array<[string, string, FontFaceDescriptors]> = [
     ['VB Fraunces', f('fraunces-latin-opsz-normal'), { weight: '100 900', style: 'normal', unicodeRange: LATIN }],
     ['VB Fraunces', f('fraunces-latin-opsz-italic'), { weight: '100 900', style: 'italic', unicodeRange: LATIN }],

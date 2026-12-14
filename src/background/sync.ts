@@ -35,7 +35,12 @@ export function scheduleSync(delayMs = 8_000): void {
   }, delayMs);
 }
 
+/** Edits that land while a sync is running are re-marked when it finishes. */
+let dirtiedDuringSync: { settings: boolean; stats: boolean } | null = null;
+let syncAgain = false;
+
 export async function markSettingsDirty(): Promise<void> {
+  if (dirtiedDuringSync) dirtiedDuringSync.settings = true;
   const meta = await getSyncMeta();
   meta.settingsDirty = true;
   meta.settingsUpdatedAt = Date.now();
@@ -44,6 +49,7 @@ export async function markSettingsDirty(): Promise<void> {
 }
 
 export async function markStatsDirty(): Promise<void> {
+  if (dirtiedDuringSync) dirtiedDuringSync.stats = true;
   const meta = await getSyncMeta();
   meta.statsDirty = true;
   await setSyncMeta(meta);
@@ -218,8 +224,14 @@ async function syncUserData(userId: string): Promise<void> {
 }
 
 export async function syncNow(): Promise<AccountState> {
-  if (!supabaseConfigured || syncing) return accountState();
+  if (!supabaseConfigured) return accountState();
+  if (syncing) {
+    syncAgain = true;
+    return accountState();
+  }
   syncing = true;
+  syncAgain = false;
+  dirtiedDuringSync = { settings: false, stats: false };
   emit('state-changed');
   try {
     await pullContent().catch((err) => console.debug('[VocabBreak] content pull failed', err));
@@ -232,6 +244,12 @@ export async function syncNow(): Promise<AccountState> {
     console.warn('[VocabBreak] sync failed', err);
   } finally {
     syncing = false;
+    const dirtied = dirtiedDuringSync;
+    dirtiedDuringSync = null;
+    // The sync wrote back the dirty flags it started with; restore any set meanwhile.
+    if (dirtied?.settings) await markSettingsDirty();
+    if (dirtied?.stats) await markStatsDirty();
+    if (syncAgain && !dirtied?.settings && !dirtied?.stats) scheduleSync(1_000);
     emit('state-changed');
   }
   return accountState();

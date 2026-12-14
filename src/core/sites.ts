@@ -31,7 +31,13 @@ export function normalizeDomain(input: string): string | null {
       return null;
     }
   }
-  return s;
+  // Stored the way browsers report hosts (punycode, e.g. "bücher.de" → "xn--bcher-kva.de"),
+  // so it matches tab addresses and permission patterns.
+  try {
+    return new URL(`http://${s}`).hostname;
+  } catch {
+    return null;
+  }
 }
 
 /** Hostname of a URL if it's an ordinary web page we may cover, else null. */

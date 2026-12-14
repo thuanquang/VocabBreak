@@ -16,7 +16,12 @@ export default defineUnlistedScript(() => {
   const api = (
     globalThis as unknown as {
       chrome: {
-        storage: { local: { get(key: string): Promise<Record<string, unknown>> } };
+        storage: {
+          local: {
+            get(key: string): Promise<Record<string, unknown>>;
+            onChanged: { addListener(fn: (changes: Record<string, unknown>) => void): void };
+          };
+        };
         runtime: { sendMessage(msg: unknown): Promise<unknown> };
       };
     }
@@ -44,5 +49,9 @@ export default defineUnlistedScript(() => {
   };
 
   document.addEventListener('visibilitychange', check);
+  // Interval changed, paused, break taken elsewhere: re-time.
+  api.storage.local.onChanged.addListener((changes) => {
+    if ('vbDueAt' in changes) check();
+  });
   check();
 });

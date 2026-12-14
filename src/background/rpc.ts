@@ -108,11 +108,8 @@ async function updateSettings(patch: Partial<Settings>): Promise<Settings> {
     }
     const next = sanitizeSettings({ ...current, ...patch });
     const now = Date.now();
-    if (!current.onboarded && next.onboarded) {
-      // First break comes one interval after finishing onboarding.
-      eng.nextDueAt = now + next.intervalMinutes * MINUTE;
-      await setEngine(eng);
-    } else if (next.intervalMinutes !== current.intervalMinutes) {
+    // Finishing onboarding starts the clock in setSettings.
+    if (current.onboarded && next.intervalMinutes !== current.intervalMinutes) {
       onIntervalChanged(eng, next, now);
       await setEngine(eng);
     }

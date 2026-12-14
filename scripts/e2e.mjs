@@ -35,7 +35,7 @@ const userDataDir = join(tmpdir(), `vb-e2e-${Date.now()}`);
 const ctx = await chromium.launchPersistentContext(userDataDir, {
   headless: false,
   colorScheme: theme,
-  viewport: { width: 1280, height: 860 },
+  viewport: { width: 1280, height: 800 }, // the Web Store screenshot size,
   args: [
     `--disable-extensions-except=${ext}`,
     `--load-extension=${ext}`,
@@ -222,6 +222,14 @@ try {
   if ((await engineState(sw)).pausedUntil > Date.now()) fail('resume did not clear the pause');
 
   // A real break on the quiz site.
+  // The site is already open before it's added to the list (the case where it can't get the
+  // site script by loading), and stays open: no reload, no tab event.
+  const site = await ctx.newPage();
+  site.on('pageerror', (e) => errors.push(`site: ${e.message}`));
+  await site.goto('http://quiz.test/');
+  await site.bringToFront();
+  const heapBefore = await jsHeap(site);
+
   // Add the quiz site through the real settings call, which registers the site script there.
   const st0 = await settings(sw);
   const upd = await rpcFrom(app, 'settings.update', { penaltySeconds: 5, questionsPerBreak: 2, blockList: [...st0.blockList, 'quiz.test'] });
@@ -238,19 +246,19 @@ try {
   if (alarms.includes('vb-tick')) fail('the per-minute alarm still exists');
   if (!alarms.includes('vb-wake')) fail(`no wake alarm (${alarms})`);
 
-  // Make the break come due 4 s after the page loads, then just wait: the page's own script
-  // asks for it. No reload, no tab event.
-  const site = await ctx.newPage();
-  site.on('pageerror', (e) => errors.push(`site: ${e.message}`));
+  // Make the break come due in 4 s, then just wait: the page's own script asks for it.
   await sw.evaluate(async () => {
     const at = Date.now() + 4000;
     const s = (await chrome.storage.local.get('engine')).engine;
     s.nextDueAt = at;
     await chrome.storage.local.set({ engine: s, vbDueAt: at });
   });
-  await site.goto('http://quiz.test/');
-  await site.bringToFront();
-  const heapBefore = await jsHeap(site);
+  // A lock left behind by an earlier copy of the extension (reloaded mid-break) must not
+  // survive this break.
+  await site.evaluate(() => {
+    document.body.inert = true;
+    document.body.setAttribute('data-vocabbreak-lock', '');
+  });
   const host = site.locator('vocabbreak-overlay');
   if (await site.evaluate(() => !!document.querySelector('vocabbreak-overlay'))) fail('break showed before it was due');
   await host.waitFor({ state: 'attached', timeout: 12_000 });

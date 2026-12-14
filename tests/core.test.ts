@@ -59,6 +59,12 @@ describe('sites', () => {
     expect(normalizeDomain('')).toBeNull();
   });
 
+  it('stores non-ASCII domains the way tab addresses report them', () => {
+    const d = normalizeDomain('Bücher.de');
+    expect(d).toBe('xn--bcher-kva.de');
+    expect(isQuizSite('https://www.bücher.de/x', { ...DEFAULT_SETTINGS, siteMode: 'list', blockList: [d!] })).toBe(true);
+  });
+
   it('matches subdomains but not lookalikes', () => {
     expect(hostMatches('m.youtube.com', 'youtube.com')).toBe(true);
     expect(hostMatches('youtube.com', 'youtube.com')).toBe(true);

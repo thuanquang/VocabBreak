@@ -20,13 +20,22 @@ export const OVERLAY_FONTS = [
 /**
  * Public key that pins the extension ID for unpacked/dev builds, so the OAuth redirect URL
  * (https://<id>.chromiumapp.org/) stays stable. The Chrome Web Store assigns its own ID and
- * rejects this field, so store builds (`npm run zip`, mode "store") leave it out.
+ * rejects this field, so store builds (`npm run zip`) leave it out.
  */
 const DEV_KEY =
   'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnrvgdzynAaoJgDIXOmPwOWnN+EHCyX/8WqK9qxHgs6++3vLwtxkGlusceCL34xYXrQYAOSPum00hENniMUox0qegFl1Rm0HiK0HIV6MMsgs/AkSomyz5LITrp8aZucFFSdsM4E1ua3rixQI14LhwVJSDFDGt7XAJyH1q+t+i71pK+XWXnmjF4NdWvUjNcgE7vJjYT2cZnGpvsObaBUY9lHflurd3xB8mCFx+EwvjOOcE+10vhclIKkPReMggdgyhBGG++SgTzQZi7mQrzK2tUuhB4WW5XQ+5W1jri4veILUgvBzBoyIH2JyFSUsm+XuviXqcOwIMeGYrddH+IaIMnQIDAQAB';
 
+/**
+ * Set by `npm run zip` (scripts/zip-store.mjs). Not a WXT mode: WXT sets NODE_ENV to the
+ * mode's name, and anything but "production" ships Preact's and the JSX transform's
+ * development code.
+ */
+const STORE = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.VB_STORE === '1';
+
 export default defineConfig({
   srcDir: 'src',
+  // Store builds go to their own folder: .output/chrome-mv3 is the one loaded unpacked.
+  ...(STORE ? { outDirTemplate: '{{browser}}-mv{{manifestVersion}}-store' } : {}),
   publicDir: 'public',
   modules: ['@wxt-dev/module-react'],
   manifest: ({ mode }) => ({
@@ -41,7 +50,7 @@ export default defineConfig({
     // the extension by requesting a fixed path.
     web_accessible_resources: [{ resources: ['fonts/*.woff2'], matches: ['<all_urls>'], use_dynamic_url: true }],
     action: { default_title: 'VocabBreak' },
-    ...(mode === 'store' ? {} : { key: DEV_KEY }),
+    ...(STORE ? {} : { key: DEV_KEY }),
     // The end-to-end test can't click Chrome's permission prompt, so its build is pre-granted
     // the one site it uses. Never shipped.
     ...(mode === 'e2e' ? { host_permissions: ['*://quiz.test/*'] } : {}),

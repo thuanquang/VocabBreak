@@ -24,6 +24,15 @@ async function patterns(): Promise<{ matches: string[]; excludeMatches: string[]
  * changed; call after settings or permission changes.
  */
 export async function syncSentinel(injectOpenTabs = false): Promise<void> {
+  // Serialised: settings and permission events often arrive together.
+  const run = queue.then(() => syncNow(injectOpenTabs));
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+let queue: Promise<unknown> = Promise.resolve();
+
+async function syncNow(injectOpenTabs: boolean): Promise<void> {
   const want = await patterns();
   const [current] = await browser.scripting.getRegisteredContentScripts({ ids: [ID] });
   const same =
@@ -45,8 +54,9 @@ export async function syncSentinel(injectOpenTabs = false): Promise<void> {
       ]);
     }
   }
-  if (injectOpenTabs && want.matches.length) {
-    // Tabs opened before the script was registered (install, newly granted site).
+  if ((injectOpenTabs || !same) && want.matches.length) {
+    // Tabs opened before the script was registered (install, newly added or granted site).
+    // Single-page sites like YouTube never reload on their own to pick it up.
     const tabs = await browser.tabs.query({ url: want.matches });
     await Promise.all(
       tabs.map((t) =>

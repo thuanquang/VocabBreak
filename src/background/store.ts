@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { initialEngine, isPaused, type EngineState } from '@/core/breaks';
 import { freshStats, type Stats } from '@/core/gamification';
 import { sanitizeSettings, type Settings } from '@/core/settings';
+import { MINUTE } from '@/core/time';
 
 /** Small, frequently-read state lives in chrome.storage.local. */
 interface LocalShape {
@@ -72,8 +73,17 @@ export async function setEngine(e: EngineState): Promise<void> {
 }
 
 export async function setSettings(s: Settings): Promise<void> {
+  const prev = await read('settings');
   await write('settings', s);
-  await publishDue(undefined, s);
+  if (s.onboarded && !prev?.onboarded) {
+    // However onboarding got finished (the setup flow, a sync from another computer, an
+    // imported backup), the first break comes one interval later.
+    const e = await getEngine();
+    e.nextDueAt = Date.now() + s.intervalMinutes * MINUTE;
+    await setEngine(e);
+  } else {
+    await publishDue(undefined, s);
+  }
 }
 
 export const WAKE_ALARM = 'vb-wake';

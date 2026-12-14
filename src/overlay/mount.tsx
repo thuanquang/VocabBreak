@@ -7,6 +7,9 @@ import { registerFonts } from './fonts';
 import { OverlayApp, type OverlayHandle } from './OverlayApp';
 
 const GLOBAL_KEY = '__vocabbreakOverlay__';
+/** Marks a lock as ours, so a lock left behind by an earlier copy of the extension is not
+ *  mistaken for the page's own state. */
+const LOCK_ATTR = 'data-vocabbreak-lock';
 
 interface Instance {
   refresh: () => void;
@@ -23,11 +26,16 @@ function lockPage() {
     htmlPriority: html.style.getPropertyPriority('overflow'),
     bodyOverflow: body?.style.getPropertyValue('overflow') ?? '',
     bodyPriority: body?.style.getPropertyPriority('overflow') ?? '',
-    bodyInert: body?.inert ?? false,
+    // A body that is inert because of *our* lock (an earlier copy of the extension was
+    // reloaded or updated mid-break and could not clean up) was not inert to begin with.
+    bodyInert: (body?.inert ?? false) && !body?.hasAttribute(LOCK_ATTR),
   };
   html.style.setProperty('overflow', 'hidden', 'important');
   body?.style.setProperty('overflow', 'hidden', 'important');
-  if (body) body.inert = true;
+  if (body) {
+    body.inert = true;
+    body.setAttribute(LOCK_ATTR, '');
+  }
 
   const pauseAll = () => {
     document.querySelectorAll<HTMLMediaElement>('video, audio').forEach((m) => {
@@ -51,6 +59,7 @@ function lockPage() {
       if (saved.bodyOverflow) body.style.setProperty('overflow', saved.bodyOverflow, saved.bodyPriority);
       else body.style.removeProperty('overflow');
       body.inert = saved.bodyInert;
+      body.removeAttribute(LOCK_ATTR);
     }
   };
 }
@@ -63,6 +72,8 @@ export function mountOverlay(): void {
   }
 
   registerFonts();
+  // Cards left by an earlier copy of the extension (it can't remove them once reloaded).
+  document.querySelectorAll('vocabbreak-overlay').forEach((el) => el.remove());
 
   const host = document.createElement('vocabbreak-overlay');
   host.setAttribute('aria-live', 'off');
@@ -90,14 +101,21 @@ export function mountOverlay(): void {
   // Keys that land outside the card (focus lost, page grabbed it) are swallowed before the
   // page sees them, and focus goes back to the card.
   const fromUs = (e: Event) => e.composedPath().includes(host);
+  /** After the extension is reloaded or updated this copy can't talk to it any more; a
+   *  fresh card takes over, so this one removes itself instead of fighting it. */
+  const orphaned = () => {
+    if (browser.runtime?.id) return false;
+    unmount();
+    return true;
+  };
   const guardKey = (e: KeyboardEvent) => {
-    if (fromUs(e)) return;
+    if (orphaned() || fromUs(e)) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     focusInside();
   };
   const guardFocus = (e: FocusEvent) => {
-    if (!fromUs(e)) focusInside();
+    if (!orphaned() && !fromUs(e)) focusInside();
   };
   for (const type of ['keydown', 'keyup', 'keypress'] as const) window.addEventListener(type, guardKey, true);
   window.addEventListener('focusin', guardFocus, true);
@@ -113,6 +131,7 @@ export function mountOverlay(): void {
 
   // If a script (or an ad blocker rule) removes or hides us, put the card straight back.
   const observer = new MutationObserver(() => {
+    if (orphaned()) return;
     attach();
     if (host.getAttribute('style')) host.removeAttribute('style');
     if (host.hidden) host.hidden = false;
@@ -145,7 +164,11 @@ export function mountOverlay(): void {
     observer.disconnect();
     for (const type of ['keydown', 'keyup', 'keypress'] as const) window.removeEventListener(type, guardKey, true);
     window.removeEventListener('focusin', guardFocus, true);
-    browser.runtime.onMessage.removeListener(onMessage);
+    try {
+      browser.runtime.onMessage.removeListener(onMessage);
+    } catch {
+      /* the extension was reloaded: its API is gone along with the listener */
+    }
     document.removeEventListener('visibilitychange', onVisible);
     root?.unmount();
     root = null;

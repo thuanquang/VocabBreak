@@ -160,8 +160,9 @@ async function grade(b: ActiveBreak, input: AnswerInput, settings: Settings, eng
   const { byId } = await allCards();
   const card = byId.get(open.key.cardId);
   if (!card) {
-    // The card vanished (e.g. a custom word deleted mid-break): just move on.
+    // The card vanished (e.g. a custom word deleted mid-break): move on to another one.
     b.current = null;
+    if (!(await serveQuestion(b, engine, settings, now))) b.correct = b.required;
     return;
   }
 
@@ -395,7 +396,9 @@ async function overlayAlive(tabId: number): Promise<boolean> {
 async function ensureOverlay(tabId: number): Promise<boolean> {
   if (await overlayAlive(tabId)) return true;
   try {
-    await browser.scripting.executeScript({ target: { tabId }, files: [OVERLAY_FILE] });
+    // The site script comes along, so a tab that never had it (opened before its site was
+    // added) still asks for the next break, and gets the card back after a reload.
+    await browser.scripting.executeScript({ target: { tabId }, files: [OVERLAY_FILE, '/sentinel.js'] });
     const tabs = await getOverlayTabs();
     await setOverlayTabs([...tabs, tabId]);
     return true;

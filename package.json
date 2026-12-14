@@ -7,11 +7,12 @@
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
-    "zip": "wxt zip --mode store",
+    "zip": "node scripts/zip-store.mjs",
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "node scripts/make-icons.mjs",
+    "store:assets": "node scripts/store-assets.mjs",
     "decks:check": "node scripts/check-decks.mjs",
     "e2e": "wxt build --mode e2e && node scripts/e2e.mjs",
     "postinstall": "wxt prepare"
