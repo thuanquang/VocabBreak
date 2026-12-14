@@ -1,0 +1,48 @@
+<!-- Supabase Auth email template for VocabBreak sign-in codes.
+     Paste into Authentication → Emails → "Magic link or OTP" and "Confirm sign up".
+     Subject: Your VocabBreak sign-in code
+     Email clients ignore most CSS, so everything is inline and table-based. -->
+<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f4efe6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe6;padding:40px 16px;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#fffdf8;border:1px solid #e4dccd;border-radius:20px;">
+        <tr>
+          <td style="padding:32px 32px 0 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="width:28px;height:28px;background:#c83e22;border-radius:8px;text-align:center;vertical-align:middle;color:#fffdf8;font:700 14px/28px Georgia,'Times New Roman',serif;">&#10074;&#10074;</td>
+                <td style="padding-left:10px;font:700 18px Georgia,'Times New Roman',serif;color:#1b1814;">VocabBreak</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 32px 0 32px;">
+            <p style="margin:0 0 6px 0;font:500 13px Arial,Helvetica,sans-serif;color:#6b6358;">Sign-in code</p>
+            <h1 style="margin:0;font:700 26px/1.2 Georgia,'Times New Roman',serif;color:#1b1814;">Here’s your code.</h1>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0 32px;">
+            <div style="background:#f4efe6;border:1px solid #e4dccd;border-radius:12px;padding:18px 0;text-align:center;font:700 34px/1 'Courier New',Courier,monospace;letter-spacing:10px;color:#1b1814;">{{ .Token }}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 32px 32px 32px;font:16px/1.55 Arial,Helvetica,sans-serif;color:#3a342d;">
+            Type it into VocabBreak to sign in and sync your progress. It works once and expires in an hour.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 32px 24px 32px;border-top:1px solid #ece5d8;font:13px/1.5 Arial,Helvetica,sans-serif;color:#6b6358;">
+            Didn’t ask for this? Ignore this email. Nobody can sign in without the code.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

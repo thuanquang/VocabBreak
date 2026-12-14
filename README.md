@@ -70,8 +70,11 @@ To turn sync on:
    or secret key.
 3. Authentication → Sign In / Providers: switch on the methods you want. The Account page
    only shows enabled ones.
-   - **Email**: also edit Authentication → Emails → *Magic link* so the template shows the
-     code, e.g. `Your VocabBreak code is {{ .Token }}`.
+   - **Email**: paste [supabase/templates/sign-in-code.html](supabase/templates/sign-in-code.html)
+     into Authentication → Emails → both *Magic link or OTP* and *Confirm sign up* (subject
+     "Your VocabBreak sign-in code"); the app asks for the 6-digit code, not a link.
+     Supabase's built-in mailer only delivers to your own team's addresses and a few per
+     hour, so before publishing set up custom SMTP (Emails → SMTP Settings), e.g. Resend.
    - **Google**: add your Google OAuth client, then under Authentication → URL
      Configuration add the redirect URL `https://<extension-id>.chromiumapp.org/**`.
      The dev build's ID is `meenfmjihabfoamfngbckebkidbfeffp`; add the Web Store ID too
