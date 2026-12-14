@@ -1,5 +1,25 @@
-"node_modules/" 
-"dist/" 
-".env" 
-openspec/
-.venv/
+# Dependencies and build output
+node_modules/
+.output/
+.wxt/
+stats.html
+stats-*.json
+web-ext.config.ts
+
+# Local secrets and env (use .env.example as the template)
+.env
+.env.*
+!.env.example
+
+# Test artefacts
+test-results/
+e2e-artifacts/
+playwright-report/
+
+# Logs and editor files
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea
+.cursor/
+.DS_Store

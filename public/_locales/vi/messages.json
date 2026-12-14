@@ -1,0 +1,7 @@
+{
+  "extName": { "message": "VocabBreak — học tiếng Anh khi lướt web" },
+  "extDescription": { "message": "Những giờ nghỉ từ vựng ngắn trên các trang gây xao nhãng. Lặp lại ngắt quãng, bộ từ CEFR A1–C2, Anh và Việt." },
+  "menuAddWord": { "message": "Thêm “$WORD$” vào VocabBreak", "placeholders": { "word": { "content": "$1" } } },
+  "menuPractice": { "message": "Luyện tập ngay" },
+  "menuBreakNow": { "message": "Nghỉ học ngay" }
+}

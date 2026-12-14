@@ -1,0 +1,265 @@
+/*
+ * VocabBreak design tokens — "the dictionary card".
+ * Declared on .vb so the same tokens work in pages and inside the overlay's shadow root.
+ */
+.vb {
+  --paper: #f6f1e6;
+  --paper-2: #efe8d9;
+  --card: #fffdf8;
+  --card-2: #faf6ec;
+  --ink: #1b1814;
+  --ink-2: #3a342c;
+  --muted: #6b6358;
+  --faint: #a39a8c;
+  --rule: #e4dccd;
+  --rule-strong: #cfc4b0;
+  --accent: #c83e22;
+  --accent-ink: #b53a22;
+  --accent-soft: #f7ddd5;
+  --teal: #1e5b55;
+  --teal-soft: #dcebe7;
+  --marigold: #f3b53f;
+  --highlight: rgba(243, 181, 63, 0.55);
+  --right: #2e7a4e;
+  --right-soft: #dcefe2;
+  --wrong: #c83e22;
+  --wrong-soft: #f9e1da;
+  --shadow-card: 0 1px 0 rgba(27, 24, 20, 0.04), 0 18px 50px -12px rgba(27, 24, 20, 0.35),
+    0 4px 12px -4px rgba(27, 24, 20, 0.12);
+  --shadow-soft: 0 1px 0 rgba(27, 24, 20, 0.04), 0 8px 24px -10px rgba(27, 24, 20, 0.18);
+  /* A crisp 2px ring, 2px off the control. */
+  --focus: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
+  --scrim: rgba(27, 24, 20, 0.42);
+
+  --font-display: 'VB Fraunces', 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'VB Sans', 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* One radius scale: controls, panels, cards. Buttons and chips are pills. */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Settles without overshooting (no bounce anywhere). */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+  --t-slow: 460ms;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.07 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.06;
+
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern', 'liga';
+}
+
+.vb[data-theme='dark'] {
+  --paper: #14120f;
+  --paper-2: #1a1713;
+  --card: #1d1a16;
+  --card-2: #24201b;
+  --ink: #f1eadc;
+  --ink-2: #ddd4c3;
+  --muted: #a59b8a;
+  --faint: #6f675b;
+  --rule: #332e27;
+  --rule-strong: #4a4339;
+  --accent: #ef6a4c;
+  --accent-ink: #ff8a6f;
+  --accent-soft: #3a2119;
+  --teal: #6fb5aa;
+  --teal-soft: #1d302d;
+  --marigold: #f6c25e;
+  --highlight: rgba(246, 194, 94, 0.32);
+  --right: #6cc28f;
+  --right-soft: #19301f;
+  --wrong: #ef6a4c;
+  --wrong-soft: #3a2119;
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.3), 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+  --shadow-soft: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --focus: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
+  --scrim: rgba(8, 7, 5, 0.6);
+  --grain-opacity: 0.08;
+}
+
+.vb *,
+.vb *::before,
+.vb *::after {
+  box-sizing: border-box;
+}
+
+.vb button,
+.vb input,
+.vb select,
+.vb textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+.vb button {
+  cursor: pointer;
+}
+
+.vb :focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.vb .display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+.vb .num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.vb .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Buttons ─────────────────────────────────────────── */
+.vb .btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast),
+    box-shadow var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Buttons answer the pointer: a 1px step up on hover, a 1px sink on press. */
+@media (hover: hover) and (pointer: fine) {
+  .vb .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.vb .btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.vb .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.vb .btn-primary {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.vb .btn-primary:hover:not(:disabled) {
+  background: var(--ink-2);
+}
+
+/* Only for confirming something that can't be undone (delete, reset). */
+.vb .btn-danger {
+  background: var(--wrong);
+  color: #fffdf8;
+}
+
+.vb .btn-danger:hover:not(:disabled) {
+  background: var(--accent-ink);
+}
+
+.vb .btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+  border-color: var(--rule-strong);
+}
+
+.vb .btn-ghost:hover:not(:disabled) {
+  background: var(--card-2);
+  border-color: var(--muted);
+}
+
+.vb .btn-quiet {
+  background: transparent;
+  color: var(--muted);
+  min-height: 40px;
+  padding: 0 12px;
+  font-weight: 500;
+}
+
+.vb .btn-quiet:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--card-2);
+}
+
+.vb .btn-sm {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+
+.vb .btn-icon {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 99px;
+}
+
+.vb .kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  background: var(--card);
+}
+
+/* ── Motion preferences ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .vb[data-motion='system'] *,
+  .vb[data-motion='system'] *::before,
+  .vb[data-motion='system'] *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+.vb[data-motion='reduce'] *,
+.vb[data-motion='reduce'] *::before,
+.vb[data-motion='reduce'] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 1ms !important;
+}
